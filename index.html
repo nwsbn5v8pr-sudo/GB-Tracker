@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<script id="mini-scale">
+/* iPad Mini (short side 600-800px): zoom the whole page out a little so more fits. */
+(function(){try{var s=Math.min(screen.width,screen.height);if(s>=600&&s<=800){var z=0.85;
+document.querySelector('meta[name="viewport"]').setAttribute('content','width=device-width, initial-scale='+z+', minimum-scale='+z+', maximum-scale='+z+', user-scalable=no, viewport-fit=cover');}}catch(e){}})();
+</script>
 <title>🧰GB Focus & Follow 🆙</title>
 <!-- Lightweight MQTT over WebSockets for Instant Serverless Cloud Sync -->
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
