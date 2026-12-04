@@ -1025,8 +1025,236 @@
   setTimeout(bindMoreMenu, 500);
 })();
 </script>
-<style>.contribution-sort-header{cursor:pointer;user-select:none;white-space:nowrap}.contribution-sort-header:hover{text-decoration:underline;text-underline-offset:3px}.contribution-sort-header:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}.sort-indicator{display:inline-block;margin-left:3px;opacity:.65;font-size:.9em}</style></head>
+<style>.contribution-sort-header{cursor:pointer;user-select:none;white-space:nowrap}.contribution-sort-header:hover{text-decoration:underline;text-underline-offset:3px}.contribution-sort-header:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}.sort-indicator{display:inline-block;margin-left:3px;opacity:.65;font-size:.9em}</style>
+<style id="gb-podium">
+  .top-performers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+  }
+  .performer-badge-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .rank-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+    color: #1c1c1e;
+    flex-shrink: 0;
+  }
+  .rank-1 { background: var(--podium-gold); }
+  .rank-2 { background: var(--podium-silver); }
+  .rank-3 { background: var(--podium-bronze); }
+  .rank-star { background: var(--bg-card); border: 1px solid var(--border); }
+  
+  .performer-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+  .performer-name {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .performer-stats {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* KPI Grid */
+</style>
+<style id="apple-neutral-theme">
+/* Apple Neutral theme — palette, type and icon style shared with the Up Next tracker.
+   #f5f5f7 ground, white cards, ink #1d1d1f, blue #0071e3, live green; system font. */
+:root{
+  --bg-primary:#f5f5f7;--bg-card:#ffffff;--text-primary:#1d1d1f;--text-secondary:#6e6e73;
+  --accent:#0071e3;--accent-soft:#e8f2fd;--border:#e8e8ed;--border-strong:#d2d2d7;--field:#fafafa;
+  --success:#17742f;--success-bg:#e6f6ea;--danger:#c9271e;--danger-bg:#fdecea;--warn:#9a5000;--warn-bg:#fff4e5;
+  --gold:#9a5000;--sticky-bg:#ffffff;--section-header-bg:#f5f5f7;--tab-bg:#e8e8ed;--tab-active-bg:#ffffff;--tab-ink:#5a5a5f;
+  --podium-gold:linear-gradient(135deg,#f6e7b0,#e3c46b);--podium-silver:linear-gradient(135deg,#eeeef1,#c7c7cc);--podium-bronze:linear-gradient(135deg,#f3dcc8,#d3a37c);
+  --shadow-card:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg-primary:#000000;--bg-card:#1c1c1e;--text-primary:#f5f5f7;--text-secondary:#a1a1a6;
+  --accent:#2997ff;--accent-soft:#0a2a4a;--border:#2c2c2e;--border-strong:#3a3a3c;--field:#2c2c2e;
+  --success:#30d158;--success-bg:#0f2e18;--danger:#ff453a;--danger-bg:#3a1513;--warn:#ffb340;--warn-bg:#3a2a10;
+  --gold:#ffb340;--sticky-bg:#1c1c1e;--section-header-bg:#2c2c2e;--tab-bg:#2c2c2e;--tab-active-bg:#3a3a3c;--tab-ink:#a1a1a6;
+  --podium-gold:linear-gradient(135deg,#5c4a1a,#8a6d22);--podium-silver:linear-gradient(135deg,#3a3a3c,#636366);--podium-bronze:linear-gradient(135deg,#4a3020,#7a4f30);
+  --shadow-card:none;
+}}
+*{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,Arial,sans-serif}
+body{background:var(--bg-primary);color:var(--text-primary);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;line-height:1.4;
+  padding:calc(clamp(14px,2.4vw,28px) + env(safe-area-inset-top)) calc(clamp(14px,2.4vw,28px) + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(clamp(14px,2.4vw,28px) + env(safe-area-inset-left))}
+
+/* Line icons, same stroke style as Up Next */
+.ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;margin-right:.4em;color:currentColor}
+button .ic,.tab-btn .ic{margin-right:0}
+
+/* Header */
+.top-bar{margin-bottom:18px;gap:14px}
+.app-title{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;gap:12px;line-height:1.1}
+.app-mark{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--text-primary);color:var(--bg-primary)}
+.app-mark .ic{width:22px;height:22px;margin:0}
+.sync-badge{font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;border:0;background:var(--bg-card);color:var(--text-secondary);gap:7px;letter-spacing:0}
+.sync-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--border-strong);flex:none}
+#syncStatus[data-state=live],#autoSaveBadge[data-state=live]{background:var(--success-bg);color:var(--success)}
+#syncStatus[data-state=live]::before,#autoSaveBadge[data-state=live]::before{background:var(--success)}
+#syncStatus[data-state=live]::before{animation:pzPulse 2s infinite}
+#syncStatus[data-state=bad],#autoSaveBadge[data-state=bad]{background:var(--danger-bg);color:var(--danger)}
+#syncStatus[data-state=bad]::before,#autoSaveBadge[data-state=bad]::before{background:var(--danger)}
+@keyframes pzPulse{50%{opacity:.35}}
+
+/* Buttons */
+button{min-height:40px;padding:8px 16px;border-radius:12px;font-size:14px;font-weight:600;gap:7px;background:var(--accent);color:#fff;transition:transform .12s ease,background .15s,opacity .15s}
+button:active{opacity:1;transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+button.secondary{background:var(--bg-card);color:var(--text-primary);border:0;box-shadow:var(--shadow-card)}
+button.danger{background:var(--danger-bg);color:var(--danger);border:0}
+button.undo-btn{background:var(--warn-bg);color:var(--warn);border:0}
+.more-menu{border:0;border-radius:16px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.16),0 0 0 1px var(--border)}
+.more-menu button{border-radius:10px;box-shadow:none;font-weight:500}
+.more-menu button:hover{background:var(--bg-primary)}
+.more-menu button.menu-danger{color:var(--danger)}
+
+/* Segmented tabs */
+.segmented-control{background:var(--tab-bg);border-radius:12px;padding:3px}
+.tab-btn{min-height:34px;border-radius:9px;font-size:13px;font-weight:600;color:var(--tab-ink,var(--text-secondary));background:transparent;padding:6px 14px}
+.tab-btn.active{background:var(--tab-active-bg);color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,.08),0 1px 1px rgba(0,0,0,.04)}
+.tab-btn:active{transform:none}
+.timeframe-nav{border:0;border-radius:18px;box-shadow:var(--shadow-card)}
+.period-selector{height:38px;border-radius:10px;border:1.5px solid var(--border-strong);background:var(--field)}
+
+/* Cards: borderless white on light grey, generous radius */
+.top-performers-card,.filter-panel,.table-card,.history-card,.team-performance-card{border:0!important;border-radius:20px;box-shadow:var(--shadow-card)}
+.top-performers-card{padding:18px 20px}
+.top-performers-title{font-size:17px;letter-spacing:-.01em}
+.tp-title{display:inline-flex;align-items:center}
+.tp-title .ic{color:var(--accent)}
+.performer-badge-card{border:0;border-radius:16px;background:var(--bg-primary)}
+.rank-star{border:0}
+.kpi-grid{gap:12px}
+.kpi-card{border:0;border-radius:18px;background:var(--bg-card);box-shadow:var(--shadow-card);padding:14px 16px}
+.kpi-card.checkin,.kpi-card.gold{border:0;background:var(--bg-card)}
+.kpi-label{color:var(--text-secondary);font-size:12px;font-weight:600;letter-spacing:.01em;display:flex;align-items:center}
+.kpi-label .ic{width:16px;height:16px;margin-right:6px}
+.kpi-num{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi-card.checkin .kpi-num,.kpi-card.checkin .kpi-label .ic{color:var(--success)}
+.kpi-card.gold .kpi-num,.kpi-card.gold .kpi-label .ic{color:var(--warn)}
+
+/* Filters / inputs */
+.filter-panel{padding:14px 16px}
+.filter-inputs input,.filter-inputs select,.member-modal select,.step-select{background-color:var(--field);border:1.5px solid var(--border-strong);border-radius:12px;color:var(--text-primary)}
+.filter-inputs input,.filter-inputs select{height:42px;font-size:15px}
+#searchInput{padding-left:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4 4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px center;background-size:17px}
+.filter-inputs input:focus,.filter-inputs select:focus,.step-select:focus,.notes-input:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.team-count-badge{background:var(--bg-primary);color:var(--text-secondary);border:0;border-radius:99px;padding:6px 12px;font-weight:600}
+
+/* Table */
+.table-card{overflow:hidden}
+thead th{background:var(--bg-card);color:var(--text-secondary);font-size:11px;font-weight:600;letter-spacing:.03em;border-bottom:1px solid var(--border)}
+thead th .ic{width:14px;height:14px;margin-right:4px}
+thead th.active-sort{color:var(--accent)}
+.sort-icon{opacity:.45}
+tbody td{border-bottom:1px solid var(--border)}
+.section-divider-row td{background:var(--section-header-bg);color:var(--text-secondary);font-weight:600}
+tbody tr.checked-in-row,tbody tr.checked-in-row .col-sticky{background:var(--success-bg)!important}
+.checked-in-row .chk-badge{background:var(--success);border-color:var(--success)}
+.chk-badge{border-radius:50%}
+.counter-box{border-radius:12px;background:var(--field);border-color:var(--border-strong)}
+.cnt-btn{border-radius:9px}
+.cnt-btn.plus{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chk-badge{display:inline-grid;place-items:center;color:#fff;font-size:0}
+.chk-badge .ic{width:16px;height:16px;margin:0}
+.badge-grand-slam{background:var(--warn-bg);color:var(--warn);border:0;display:inline-flex;align-items:center;gap:5px;font-weight:700;letter-spacing:0;text-transform:none}
+.badge-grand-slam .ic{width:14px;height:14px;margin:0}
+tbody tr.grand-slam-row,tbody tr.grand-slam-row .col-sticky{background:var(--warn-bg)!important}
+.badge-progress{border-radius:99px}
+.badge-progress.almost{border-color:transparent;color:var(--warn);background:var(--warn-bg)}
+.notes-input,.weekly-focus-input{border-radius:10px}
+
+/* Pro Vs Pro + history */
+.team-performance-card h2{display:flex;align-items:center;letter-spacing:-.01em}
+.team-performance-card h2 .ic{color:var(--accent)}
+.team-metric{border:0;border-radius:14px;background:var(--bg-primary)}
+.team-metric span{display:flex;align-items:center}
+.team-metric span .ic{width:13px;height:13px;margin-right:5px}
+.history-card h2 .ic{color:var(--accent)}
+.history-item{border:0;border-radius:14px;background:var(--bg-primary)}
+
+/* Modals */
+.member-modal-backdrop{background:rgba(0,0,0,.35)}
+.member-modal{border:0;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+
+.view-nav{margin-bottom:16px}
+.top-performers-header{flex-wrap:wrap;gap:4px 12px}
+.pz-live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--success);margin-right:8px;vertical-align:1px}
+.filter-inputs select,.member-modal select,.period-selector{-webkit-appearance:none;appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+/* Today's Focus hero */
+.daily-focus-card{position:relative;overflow:hidden;background:linear-gradient(135deg,#0071e3 0%,#0a84ff 55%,#3aa0ff 100%);color:#fff;border-radius:24px;padding:18px 22px 16px;margin:0 0 16px;box-shadow:0 10px 30px rgba(0,113,227,.28)}
+.daily-focus-card::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.10);pointer-events:none}
+.daily-focus-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;position:relative;z-index:1}
+.daily-focus-label{display:inline-flex;align-items:center;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.92}
+.daily-focus-label .ic{width:18px;height:18px;margin-right:7px}
+.daily-focus-date{font-size:13px;font-weight:600;opacity:.8;white-space:nowrap}
+.daily-focus-input{position:relative;z-index:1;display:block;width:100%;resize:none;overflow:hidden;border:0;outline:0;background:transparent;color:#fff;-webkit-text-fill-color:#fff;font-size:clamp(22px,2.8vw,30px);font-weight:700;line-height:1.2;letter-spacing:-.015em;padding:4px 0;min-height:44px}
+.daily-focus-input::placeholder{color:rgba(255,255,255,.7);-webkit-text-fill-color:rgba(255,255,255,.7);font-weight:600}
+.daily-focus-card:focus-within{box-shadow:0 10px 30px rgba(0,113,227,.28),0 0 0 3px rgba(255,255,255,.9) inset}
+.daily-focus-status{position:relative;z-index:1;font-size:12px;font-weight:600;opacity:.78;margin-top:4px}
+@media (prefers-color-scheme: dark){.daily-focus-card{background:linear-gradient(135deg,#0058b9 0%,#0a6fd6 55%,#2997ff 100%);box-shadow:none}}
+/* Notes / Weekly Focus / Follow-up: soft fields like Up Next */
+.notes-input,.weekly-focus-input{display:block;width:100%;min-width:190px;font-size:14px;line-height:1.35;color:var(--text-primary);background:var(--field);border:1.5px solid var(--border-strong);border-radius:12px;padding:10px 12px;box-sizing:border-box;-webkit-text-fill-color:var(--text-primary)}
+.notes-input{height:60px;min-height:60px;overflow:hidden}
+.notes-input.note-editing{height:80px;min-height:80px;overflow-y:auto}
+.weekly-focus-input{min-height:60px;resize:vertical}
+.notes-input::placeholder,.weekly-focus-input::placeholder{color:var(--text-secondary);-webkit-text-fill-color:var(--text-secondary)}
+.notes-input:focus,.weekly-focus-input:focus{outline:none;border-color:var(--accent);background:var(--bg-card);box-shadow:0 0 0 3px var(--accent-soft);border-radius:12px}
+tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input,tbody tr.grand-slam-row .notes-input,tbody tr.grand-slam-row .weekly-focus-input{background:var(--bg-card)}
+.step-select{height:40px;border-radius:12px;padding:0 32px 0 12px;font-size:14px;-webkit-appearance:none;appearance:none;background:var(--bg-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center;border:1.5px solid var(--border-strong)}
+.weekly-followup-check{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin:0;border-radius:50%;border:1.5px solid var(--border-strong);background:var(--bg-card);cursor:pointer;display:inline-grid;place-items:center;vertical-align:middle;transition:background .15s,border-color .15s}
+.weekly-followup-check:checked{background:var(--success) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--success)}
+.weekly-followup-check:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* Passcode screen */
+#pz-password-gate .pz-lock-icon .ic{width:44px;height:44px;margin:0}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style id="gb-neutral-extras">
+/* GB extras: timeframe bar, Coach vs Coach cards, passcode screen */
+.timeframe-nav{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin-bottom:16px}
+.gb-challenge-card,.team-performance-card{border:0!important;border-radius:20px;box-shadow:var(--shadow-card);background:var(--bg-card)}
+.gb-challenge-card h3,.team-performance-card h2{display:flex;align-items:center;letter-spacing:-.01em}
+.gb-challenge-card h3 .ic{color:var(--accent)}
+.gb-challenge-heading h2{letter-spacing:-.01em}
+.passcode-overlay{background:var(--bg-primary)!important;color:var(--text-primary)}
+.passcode-icon .ic{width:44px;height:44px;margin:0}
+.keypad-btn{box-shadow:none}
+.more-menu .menu-divider{background:var(--border)}
+.table-card#historyCard{border-radius:20px}
+/* Same roster height as the PZ tracker: grows with the list, scrolls past 60% of the screen */
+.table-wrapper{height:auto!important;max-height:60vh!important}
+</style>
+</head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol><symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol><symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol><symbol id="i-calgrid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></symbol><symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/></symbol><symbol id="i-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></symbol><symbol id="i-medal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 5 2-5h4l-2.5 8"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></symbol><symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></symbol><symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9.5 17h5"/></symbol><symbol id="i-sign" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M12 15V9M9.5 11.5L12 9l2.5 2.5"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol><symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 16V8M8.5 11.5L12 8l3.5 3.5"/></symbol><symbol id="i-brief" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="12" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></symbol><symbol id="i-phones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="15" width="5" height="6" rx="2"/><rect x="16" y="15" width="5" height="6" rx="2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol><symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></symbol><symbol id="i-tool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><path d="M8.5 8V6a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 6v2M3.5 13h17M10 13v2h4v-2"/></symbol><symbol id="i-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-7 6 7 6M8 6v12"/></symbol></defs></svg>
 
 
 
@@ -1053,45 +1281,55 @@
   <!-- Top Action Bar -->
   <div class="top-bar">
     <div class="app-title">
-      🧰GB Focus & Follow 🆙
-      <span class="sync-badge" id="syncStatus">🔄 Connecting Cloud Sync...</span>
-      <span class="sync-badge" id="autoSaveBadge">💾 Real-Time Sync</span>
+      <span class="app-mark"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg></span><span class="app-name">GB Focus &amp; Follow</span>
+      <span class="sync-badge" id="syncStatus" data-state="idle">Connecting Cloud Sync…</span>
+      <span class="sync-badge" id="autoSaveBadge">Real-Time Sync</span>
     </div>
     <div class="btn-group">
-      <button class="secondary" id="btnAddMember" onclick="addTeamMember()" title="Add new team member">➕ Add Team Member</button>
-      <button class="danger" id="btnRemoveMember" onclick="removeTeamMember()" title="Permanently remove team member">➖ Remove Team Member</button>
-      <button class="secondary" id="btnUndo" onclick="undoAction()" title="Undo prior action">↩️ Undo</button>
-      <button class="secondary daily-live-btn" id="btnDailyLive" onclick="switchTab('daily')" title="Return to today's live tracker">📅 Daily (Live)</button>
+      <button class="secondary" id="btnAddMember" onclick="addTeamMember()" title="Add new team member"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add Team Member</button>
+      <button class="danger" id="btnRemoveMember" onclick="removeTeamMember()" title="Permanently remove team member"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg>Remove Team Member</button>
+      <button class="secondary" id="btnUndo" onclick="undoAction()" title="Undo prior action"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
+      <button class="secondary daily-live-btn" id="btnDailyLive" onclick="switchTab('daily')" title="Return to today's live tracker"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Daily (Live)</button>
       <div class="more-menu-wrap">
-        <button class="secondary more-menu-btn" type="button" id="moreMenuButton" aria-haspopup="true" aria-expanded="false">⋯ More</button>
+        <button class="secondary more-menu-btn" type="button" id="moreMenuButton" aria-haspopup="true" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg>More</button>
         <div class="more-menu" id="moreMenu">
-          <button type="button" onclick="switchTab('prior');closeMoreMenu()">⏮️ Prior Day</button>
-          <button type="button" onclick="switchTab('weekly');closeMoreMenu()">📊 Weekly</button>
-          <button type="button" onclick="switchTab('monthly');closeMoreMenu()">🗓️ Monthly</button>
-          <button type="button" onclick="switchTab('quarterly');closeMoreMenu()">📈 Quarterly</button>
-          <button type="button" onclick="switchTab('history');closeMoreMenu()">📜 History Logs</button>
+          <button type="button" onclick="switchTab('prior');closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Prior Day</button>
+          <button type="button" onclick="switchTab('weekly');closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-bars"/></svg>Weekly</button>
+          <button type="button" onclick="switchTab('monthly');closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-calgrid"/></svg>Monthly</button>
+          <button type="button" onclick="switchTab('quarterly');closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg>Quarterly</button>
+          <button type="button" onclick="switchTab('history');closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>History Logs</button>
           <div class="menu-divider"></div>
-          <button type="button" onclick="manualRollOverGbDay();closeMoreMenu()">💾 Save & Start New Day</button>
+          <button type="button" onclick="manualRollOverGbDay();closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Save & Start New Day</button>
           <div class="menu-divider"></div>
-          <button type="button" onclick="checkAll(false);closeMoreMenu()">◻️ Clear Check-Ins</button>
-          <button type="button" onclick="exportCSV();closeMoreMenu()">📥 Export CSV</button>
-          <button type="button" onclick="lockTrackerNow();closeMoreMenu()">🔒 Lock</button>
-          <button type="button" class="menu-danger" onclick="resetCounts();closeMoreMenu()">🔄 Reset Day</button>
+          <button type="button" onclick="checkAll(false);closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-square"/></svg>Clear Check-Ins</button>
+          <button type="button" onclick="exportCSV();closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Export CSV</button>
+          <button type="button" onclick="lockTrackerNow();closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Lock</button>
+          <button type="button" class="menu-danger" onclick="resetCounts();closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg>Reset Day</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- Today's Focus (store-wide, synced through the weekly focus cloud row) -->
+  <section class="daily-focus-card" id="dailyFocusCard" aria-labelledby="dailyFocusLabel">
+    <div class="daily-focus-head">
+      <span class="daily-focus-label" id="dailyFocusLabel"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Today’s Focus</span>
+      <span class="daily-focus-date" id="dailyFocusDate"></span>
+    </div>
+    <textarea id="dailyFocusInput" class="daily-focus-input" rows="1" maxlength="200" placeholder="Tap to set today’s focus for the team" aria-labelledby="dailyFocusLabel" enterkeyhint="done"></textarea>
+    <div class="daily-focus-status" id="dailyFocusStatus" aria-live="polite">Shows on every iPad</div>
+  </section>
+
   <!-- Timeframe Navigation Tabs -->
   <div class="timeframe-nav" id="timeframeNav">
     <div class="segmented-control">
-      <button class="tab-btn active" id="tab-daily" onclick="switchTab('daily')">📅 Daily</button>
-      <button class="tab-btn" id="tab-challenge" onclick="switchTab('challenge')">🏆 Coach vs Coach</button>
-      <button class="tab-btn" id="tab-prior" onclick="switchTab('prior')">⬅️ Prior Day</button>
-      <button class="tab-btn" id="tab-weekly" onclick="switchTab('weekly')">📊 Weekly</button>
-      <button class="tab-btn" id="tab-monthly" onclick="switchTab('monthly')">🗓️ Monthly</button>
-      <button class="tab-btn" id="tab-quarterly" onclick="switchTab('quarterly')">📈 Quarterly</button>
-      <button class="tab-btn" id="tab-history" onclick="switchTab('history')">📜 History</button>
+      <button class="tab-btn active" id="tab-daily" onclick="switchTab('daily')"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Daily</button>
+      <button class="tab-btn" id="tab-challenge" onclick="switchTab('challenge')"><svg class="ic" aria-hidden="true"><use href="#i-medal"/></svg>Coach vs Coach</button>
+      <button class="tab-btn" id="tab-prior" onclick="switchTab('prior')"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Prior Day</button>
+      <button class="tab-btn" id="tab-weekly" onclick="switchTab('weekly')"><svg class="ic" aria-hidden="true"><use href="#i-bars"/></svg>Weekly</button>
+      <button class="tab-btn" id="tab-monthly" onclick="switchTab('monthly')"><svg class="ic" aria-hidden="true"><use href="#i-calgrid"/></svg>Monthly</button>
+      <button class="tab-btn" id="tab-quarterly" onclick="switchTab('quarterly')"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg>Quarterly</button>
+      <button class="tab-btn" id="tab-history" onclick="switchTab('history')"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>History</button>
     </div>
     <div class="timeframe-controls">
       <select class="period-selector" id="periodSelector" onchange="onPeriodChange()" style="display:none;"></select>
@@ -1099,104 +1337,64 @@
   </div>
   <section class="gb-challenge-wrap" id="gbChallengeView">
     <div class="gb-challenge-heading">
-      <h2>🏅 GB Coach vs Coach</h2>
+      <h2>GB Coach vs Coach</h2>
       <p>Live team totals are calculated from each person’s individual activity.</p>
     </div>
     <div class="segmented-control gb-challenge-tabs" role="tablist" aria-label="GB Coach vs Coach sections">
-      <button class="tab-btn active" id="gb-view-standings" type="button" onclick="switchGBChallengeView('standings')" role="tab" aria-selected="true">🏆 Standings</button>
-      <button class="tab-btn" id="gb-view-rules" type="button" onclick="switchGBChallengeView('rules')" role="tab" aria-selected="false">📋 Rules</button>
+      <button class="tab-btn active" id="gb-view-standings" type="button" onclick="switchGBChallengeView('standings')" role="tab" aria-selected="true"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Standings</button>
+      <button class="tab-btn" id="gb-view-rules" type="button" onclick="switchGBChallengeView('rules')" role="tab" aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Rules</button>
       
     </div>
     <div id="gbChallengeStandingsPage"><div class="team-compare-grid" id="gbChallengeStandings"></div></div>
     <div id="gbChallengeRulesPage" style="display:none;">
-      <div class="gb-challenge-card"><h3>⭐ Base Points</h3><div class="team-metric-grid">
-        <div class="team-metric"><span>🍎 AppleCare+</span><strong>1 pt</strong></div>
-        <div class="team-metric"><span>🔄 PZ Conversion</span><strong>1 pt</strong></div>
-        <div class="team-metric"><span>💼 Business</span><strong>1 pt</strong></div>
-        <div class="team-metric"><span>🎧 Accessories</span><strong>1 pt</strong></div>
-        <div class="team-metric"><span>🆙 T@A Sign🆙</span><strong>1 pt per signup</strong></div>
+      <div class="gb-challenge-card"><h3><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Base Points</h3><div class="team-metric-grid">
+        <div class="team-metric"><span><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>AppleCare+</span><strong>1 pt</strong></div>
+        <div class="team-metric"><span><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>PZ Conversion</span><strong>1 pt</strong></div>
+        <div class="team-metric"><span><svg class="ic" aria-hidden="true"><use href="#i-brief"/></svg>Business</span><strong>1 pt</strong></div>
+        <div class="team-metric"><span><svg class="ic" aria-hidden="true"><use href="#i-phones"/></svg>Accessories</span><strong>1 pt</strong></div>
+        <div class="team-metric"><span><svg class="ic" aria-hidden="true"><use href="#i-sign"/></svg>T@A Sign Up</span><strong>1 pt per signup</strong></div>
       </div></div>
-      <div class="gb-challenge-card"><h3>🏆 Bonus Points</h3><ul><li><strong>Grand Slam: +10 points</strong> when all four qualifying transaction categories are achieved by the same person on the same day. T@A Sign🆙 is not required; at least one signup on that same day adds another <strong>+10 points</strong>.</li><li><strong>NPS: +20 points</strong> for every 10 NPS streaks recorded.</li><li><strong>Coach Request: +10 points</strong> for each completed coach request.</li></ul></div>
-      <div class="gb-challenge-card"><h3>🧾 Receipt & Transaction Verification</h3><p>Every transaction counted toward points must be verifiable by a printed receipt or a visual check of the recent transaction in Easy Pay. If it cannot be verified, do not count it until confirmed. Keep customer information private.</p></div>
-      <div class="gb-challenge-card"><h3>📌 Scoring Guidelines</h3><ul><li>Each verified AppleCare+, PZ Conversion (including former Upgrade counts), Business, Accessories transaction, and eligible T@A Sign🆙 signup earns 1 point.</li><li>Grand Slam, T@A Grand Slam, and NPS bonuses are added on top of base points.</li><li>T@A Sign🆙 earns 1 point per signup starting November 23, 2026. Check-ins and Steps of Service do not add challenge points.</li><li>Do not enter customer personal information in notes.</li></ul></div>
+      <div class="gb-challenge-card"><h3><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Bonus Points</h3><ul><li><strong>Grand Slam: +10 points</strong> when all four qualifying transaction categories are achieved by the same person on the same day. T@A Sign🆙 is not required; at least one signup on that same day adds another <strong>+10 points</strong>.</li><li><strong>NPS: +20 points</strong> for every 10 NPS streaks recorded.</li><li><strong>Coach Request: +10 points</strong> for each completed coach request.</li></ul></div>
+      <div class="gb-challenge-card"><h3><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg>Receipt & Transaction Verification</h3><p>Every transaction counted toward points must be verifiable by a printed receipt or a visual check of the recent transaction in Easy Pay. If it cannot be verified, do not count it until confirmed. Keep customer information private.</p></div>
+      <div class="gb-challenge-card"><h3><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>Scoring Guidelines</h3><ul><li>Each verified AppleCare+, PZ Conversion (including former Upgrade counts), Business, Accessories transaction, and eligible T@A Sign🆙 signup earns 1 point.</li><li>Grand Slam, T@A Grand Slam, and NPS bonuses are added on top of base points.</li><li>T@A Sign🆙 earns 1 point per signup starting November 23, 2026. Check-ins and Steps of Service do not add challenge points.</li><li>Do not enter customer personal information in notes.</li></ul></div>
     </div>
   </section>
-<!-- 🌟 Top Performers Section -->
+<!-- Top Performers Podium -->
   <div class="top-performers-card" id="topPerformersCard">
     <div class="top-performers-header">
       <div class="top-performers-title">
-        <span>🌟 Top Performers</span>
+        <span class="tp-title"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Top Performers</span>
+        <span style="font-size: 11px; font-weight: 500; color: var(--text-secondary);" id="topPerformersSubtitle">(Live Shift Leaderboard)</span>
       </div>
-      <div class="top-performers-subtitle" id="topPerformersSubtitle">Daily Shift Leaders</div>
+      <span style="font-size: 11px; color: var(--text-secondary);">Highest Multi-Category Impact</span>
     </div>
-    <div class="performers-grid">
-      <div class="performer-category-box">
-        <div class="category-header">
-          <span>🍎 AppleCare+</span>
-          <span>🥇 Leader</span>
-        </div>
-        <div class="lead-specialist-name" id="lead-ac-name">-</div>
-        <div class="lead-specialist-metric" id="lead-ac-val">0 attaches</div>
-      </div>
-      <div class="performer-category-box">
-        <div class="category-header">
-          <span>🔄 PZ Conversion</span>
-          <span>🥇 Leader</span>
-        </div>
-        <div class="lead-specialist-name" id="lead-pz-name">-</div>
-        <div class="lead-specialist-metric" id="lead-pz-val">0 conversions</div>
-      </div>
-      <div class="performer-category-box">
-        <div class="category-header">
-          <span>💼 Business</span>
-          <span>🥇 Leader</span>
-        </div>
-        <div class="lead-specialist-name" id="lead-biz-name">-</div>
-        <div class="lead-specialist-metric" id="lead-biz-val">0 leads</div>
-      </div>
-      <div class="performer-category-box">
-        <div class="category-header">
-          <span>🎧 Accessories</span>
-          <span>🥇 Leader</span>
-        </div>
-        <div class="lead-specialist-name" id="lead-acc-name">-</div>
-        <div class="lead-specialist-metric" id="lead-acc-val">0 units</div>
-      </div>
-      <div class="performer-category-box">
-        <div class="category-header">
-          <span>🏆 Overall Grand Slam</span>
-          <span>⭐ Star</span>
-        </div>
-        <div class="lead-specialist-name" id="lead-slam-name">-</div>
-        <div class="lead-specialist-metric" id="lead-slam-val">0 categories hit</div>
-      </div>
-    </div>
+    <div class="top-performers-grid" id="topPerformersGrid"></div>
   </div>
 
   <!-- Summary Cards -->
   <div class="kpi-grid">
     <div class="kpi-card checkin">
-      <span class="kpi-label" id="lbl-kpi-checkin">👥 Checked In</span>
-      <span class="kpi-num" id="kpi-checkin" style="color: #34c759;">0 / 61</span>
+      <span class="kpi-label" id="lbl-kpi-checkin"><svg class="ic" aria-hidden="true"><use href="#i-people"/></svg>Checked In</span>
+      <span class="kpi-num" id="kpi-checkin">0 / 61</span>
     </div>
     <div class="kpi-card gold">
-      <span class="kpi-label">🏆 Grand Slam</span>
-      <span class="kpi-num" id="kpi-grandslam" style="color: #ff9500;">0</span>
+      <span class="kpi-label"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Grand Slam</span>
+      <span class="kpi-num" id="kpi-grandslam">0</span>
     </div>
     <div class="kpi-card">
-      <span class="kpi-label">🍎 AppleCare+</span>
+      <span class="kpi-label"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>AppleCare+</span>
       <span class="kpi-num" id="kpi-ac">0</span>
     </div>
     <div class="kpi-card">
-      <span class="kpi-label">🔄 PZ Conversion</span>
+      <span class="kpi-label"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>PZ Conversion</span>
       <span class="kpi-num" id="kpi-pz">0</span>
     </div>
     <div class="kpi-card">
-      <span class="kpi-label">💼 Business</span>
+      <span class="kpi-label"><svg class="ic" aria-hidden="true"><use href="#i-brief"/></svg>Business</span>
       <span class="kpi-num" id="kpi-biz">0</span>
     </div>
     <div class="kpi-card">
-      <span class="kpi-label">🎧 Accessories</span>
+      <span class="kpi-label"><svg class="ic" aria-hidden="true"><use href="#i-phones"/></svg>Accessories</span>
       <span class="kpi-num" id="kpi-acc">0</span>
     </div>
   </div>
@@ -1204,7 +1402,7 @@
   <!-- Filters -->
   <div class="filter-panel" id="filterPanel">
     <div class="filter-inputs">
-      <input type="search" id="searchInput" placeholder="🔍 Search name..." oninput="filterTable()">
+      <input type="search" id="searchInput" placeholder="Search name" oninput="filterTable()">
       <select id="roleFilter" onchange="filterTable()">
         <option value="ALL">All Roles (61)</option>
         <option value="Genius">Genius</option>
@@ -1241,30 +1439,30 @@
         <thead>
           <tr id="tableHeaderRow">
             <th class="col-sticky" id="th-name" onclick="setColumnSort('name')">
-              Check-in & Team Member <span class="sort-icon" id="sort-icon-name">↕️</span>
+              Check-in & Team Member <span class="sort-icon" id="sort-icon-name">↕</span>
             </th>
             <th style="text-align:center;" id="th-slam" onclick="setColumnSort('slam')">
-              🏆 Status <span class="sort-icon" id="sort-icon-slam">↕️</span>
+              <svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Status <span class="sort-icon" id="sort-icon-slam">↕</span>
             </th>
             <th style="text-align:center;" id="th-demo" onclick="setColumnSort('demo')">
-              🆙 T@A Sign🆙 <span class="sort-icon" id="sort-icon-demo">↕️</span>
+              <svg class="ic" aria-hidden="true"><use href="#i-sign"/></svg>T@A Sign Up <span class="sort-icon" id="sort-icon-demo">↕</span>
             </th>
             <th style="text-align:center;" id="th-ac" onclick="setColumnSort('ac')">
-              🍎 AppleCare+ <span class="sort-icon" id="sort-icon-ac">↕️</span>
+              <svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>AppleCare+ <span class="sort-icon" id="sort-icon-ac">↕</span>
             </th>
             <th style="text-align:center;" id="th-pz" onclick="setColumnSort('pz')">
-              🔄 PZ Conversion <span class="sort-icon" id="sort-icon-pz">↕️</span>
+              <svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>PZ Conversion <span class="sort-icon" id="sort-icon-pz">↕</span>
             </th>
             <th style="text-align:center;" id="th-biz" onclick="setColumnSort('biz')">
-              💼 Business <span class="sort-icon" id="sort-icon-biz">↕️</span>
+              <svg class="ic" aria-hidden="true"><use href="#i-brief"/></svg>Business <span class="sort-icon" id="sort-icon-biz">↕</span>
             </th>
             <th style="text-align:center;" id="th-acc" onclick="setColumnSort('acc')">
-              🎧 Accessories <span class="sort-icon" id="sort-icon-acc">↕️</span>
+              <svg class="ic" aria-hidden="true"><use href="#i-phones"/></svg>Accessories <span class="sort-icon" id="sort-icon-acc">↕</span>
             </th>
             <th style="text-align:center;" id="th-step" onclick="setColumnSort('step')">
-              Apple Steps of Services <span class="sort-icon" id="sort-icon-step">↕️</span>
+              Apple Steps of Services <span class="sort-icon" id="sort-icon-step">↕</span>
             </th>
-            <th id="th-notes">Notes / Focus</th><th>Weekly Focus</th><th style="text-align:center;">Follow-Up ✓</th>
+            <th id="th-notes" style="display:none">Performance Pace</th><th>Weekly Focus</th><th style="text-align:center;">Follow-Up ✓</th>
           </tr>
         </thead>
         <tbody id="tableBody">
@@ -1280,7 +1478,7 @@
             <td style="text-align:center;" id="tot-biz">0</td>
             <td style="text-align:center;" id="tot-acc">0</td>
             <td style="text-align:center;" id="tot-step">-</td>
-            <td id="tot-notes">-</td><td id="tot-weekly-focus">-</td><td id="tot-weekly-followup" style="text-align:center;">-</td>
+            <td id="tot-notes" style="display:none">-</td><td id="tot-weekly-focus">-</td><td id="tot-weekly-followup" style="text-align:center;">-</td>
           </tr>
         </tfoot>
       </table>
@@ -1297,7 +1495,7 @@
   <!-- 🔒 iOS Passcode Gate Overlay -->
   <div class="passcode-overlay" id="passcodeOverlay">
     <div class="passcode-box">
-      <div class="passcode-icon">🔒</div>
+      <div class="passcode-icon"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></div>
       <div class="passcode-title" id="passcodeTitle">Enter Store Passcode</div>
       <div class="passcode-subtitle" id="passcodeSubtitle">Session expires every 1 hour on each device</div>
       <div class="passcode-dots" id="passcodeDots">
@@ -1755,7 +1953,13 @@
   }
 
   function getTodayString() {
-    const parts = zonedParts(new Date());
+    return gbBusinessDayOf(new Date());
+  }
+
+  // The business day an instant belongs to: the Pacific calendar date, moved
+  // forward one day from 11:59 PM on, the same boundary getTodayString() uses.
+  function gbBusinessDayOf(d) {
+    const parts = zonedParts(d);
     const boundary = rolloverConfig();
     return (parts.hour > boundary.hour || (parts.hour === boundary.hour && parts.minute >= boundary.minute))
       ? shiftDateString(parts.date, 1) : parts.date;
@@ -1904,7 +2108,9 @@
     }
     if (activeShiftDate === today) return false;
     if (!gbCentralReady || !stateHydrated) return false;
-    return await archiveCurrentDay(true, activeShiftDate);
+    // Share the archive engine's lock so two timers on one iPad can never run
+    // the archive at the same time.
+    return await gbRunRolloverCheck();
   }
 
   function scheduleReorder() {
@@ -1941,7 +2147,7 @@
           icon.textContent = currentSort.direction === 'asc' ? '▲' : '▼';
         } else {
           th.classList.remove('active-sort');
-          icon.textContent = '↕️';
+          icon.textContent = '↕';
         }
       }
     });
@@ -2143,62 +2349,48 @@
     return a.name.localeCompare(b.name);
   }
 
+  function getTotalUnits(p) {
+    return (p.demo || 0) + (p.ac || 0) + (p.pz || 0) + (p.biz || 0) + (p.acc || 0);
+  }
+  // Same podium as the PZ tracker: top 4 by Grand Slam progress, then total units.
   function updateTopPerformers() {
+    const container = document.getElementById('topPerformersGrid');
+    const subtitle = document.getElementById('topPerformersSubtitle');
+    if (!container) return;
     const list = getDisplayList();
-    const sub = document.getElementById('topPerformersSubtitle');
-    if (sub) {
-      if (currentTab === 'daily') sub.textContent = "Today's Shift Leaders";
-      else if (currentTab === 'prior') sub.textContent = `Prior Day Leaders (${selectedPeriodKey === 'yesterday' ? getPriorDayString() : selectedPeriodKey})`;
-      else if (currentTab === 'weekly') sub.textContent = "Weekly Attach Leaders";
-      else if (currentTab === 'monthly') sub.textContent = "Monthly Attach Leaders";
-      else if (currentTab === 'quarterly') sub.textContent = "Quarterly Benchmark Leaders";
-    }
-
-    function getTopSpecialist(metric) {
-      const sorted = [...list].filter(p => (p[metric] || 0) > 0).sort((a, b) => (b[metric] || 0) - (a[metric] || 0));
-      return sorted[0] || null;
-    }
-
-    // Top AppleCare+
-    const topAc = getTopSpecialist('ac');
-    document.getElementById('lead-ac-name').textContent = topAc ? formatMemberName(topAc.name) : '—';
-    document.getElementById('lead-ac-val').textContent = topAc ? `${topAc.ac} AppleCare+` : '0 attaches';
-
-    // Top PZ Conversion
-    const topPz = getTopSpecialist('pz');
-    document.getElementById('lead-pz-name').textContent = topPz ? formatMemberName(topPz.name) : '—';
-    document.getElementById('lead-pz-val').textContent = topPz ? `${topPz.pz} PZ Converted` : '0 conversions';
-
-    // Top Business
-    const topBiz = getTopSpecialist('biz');
-    document.getElementById('lead-biz-name').textContent = topBiz ? formatMemberName(topBiz.name) : '—';
-    document.getElementById('lead-biz-val').textContent = topBiz ? `${topBiz.biz} Leads` : '0 leads';
-
-    // Top Accessories
-    const topAcc = getTopSpecialist('acc');
-    document.getElementById('lead-acc-name').textContent = topAcc ? formatMemberName(topAcc.name) : '—';
-    document.getElementById('lead-acc-val').textContent = topAcc ? `${topAcc.acc} Accessories` : '0 units';
-
-    // Top Grand Slam Leader
-    let topSlam = null;
-    if (currentTab === 'daily' || currentTab === 'prior') {
-      const slamSorted = [...list].map(p => ({ ...p, hits: getHitCount(p) })).filter(p => p.hits > 0).sort((a, b) => b.hits - a.hits || b.ac - a.ac);
-      topSlam = slamSorted[0] || null;
-      document.getElementById('lead-slam-name').textContent = topSlam ? formatMemberName(topSlam.name) : '—';
-      document.getElementById('lead-slam-val').textContent = topSlam ? (topSlam.hits === 4 ? '🏆 4/4 GRAND SLAM' : `${topSlam.hits}/4 Categories`) : '0 categories hit';
-    } else {
-      const slamSorted = [...list].filter(p => (p.slamsAchieved || 0) > 0).sort((a, b) => b.slamsAchieved - a.slamsAchieved || b.ac - a.ac);
-      topSlam = slamSorted[0] || null;
-      document.getElementById('lead-slam-name').textContent = topSlam ? formatMemberName(topSlam.name) : '—';
-      document.getElementById('lead-slam-val').textContent = topSlam ? `🏆 ${topSlam.slamsAchieved} Grand Slam${topSlam.slamsAchieved > 1 ? 's' : ''}` : '0 Grand Slams';
-    }
+    const live = currentTab === 'daily', prior = currentTab === 'prior';
+    if (subtitle) subtitle.textContent = live ? '(Live Shift Leaderboard)' : prior ? '(Prior Shift Leaderboard)' : `(${String(currentTab).toUpperCase()} Leaderboard)`;
+    if (list.length === 0) { container.innerHTML = '<div style="color:var(--text-secondary); font-size:12px;">No active data available for this view.</div>'; return; }
+    const hitsOf = p => (live || prior) ? getHitCount(p) : (p.slamsAchieved || 0);
+    const top = [...list].sort((a, b) => (hitsOf(b) - hitsOf(a)) || (getTotalUnits(b) - getTotalUnits(a)))
+      .filter(p => getTotalUnits(p) > 0 || (live && p.checkedIn)).slice(0, 4);
+    if (top.length === 0) { container.innerHTML = '<div style="color:var(--text-secondary); font-size:12px; padding:6px 0;">Log metrics or check in staff to see top performers.</div>'; return; }
+    container.innerHTML = '';
+    top.forEach((p, idx) => {
+      const hits = hitsOf(p), units = getTotalUnits(p);
+      const rankClass = ['rank-1','rank-2','rank-3'][idx] || 'rank-star';
+      const rankIcon = ['🥇','🥈','🥉'][idx] || '⭐';
+      const item = document.createElement('div');
+      item.className = 'performer-badge-card';
+      item.innerHTML = `
+        <div class="rank-icon ${rankClass}">${rankIcon}</div>
+        <div class="performer-info">
+          <span class="performer-name">${escapeHtml(formatMemberName(p.name))}</span>
+          <span class="performer-stats">${hits === 4 || (!live && !prior && hits > 0) ? '🏆 ' + hits + ((live||prior) ? '/4 Grand Slam' : ' Slams') : hits + '/4 categories'} • ${units} units</span>
+        </div>`;
+      container.appendChild(item);
+    });
   }
 
   // Weekly focus persists independently from daily notes and daily metric resets.
   const WEEKLY_FOCUS_KEY = "gb_weekly_focus_followup_v1";
   let weeklyFocusData = {};
   try { weeklyFocusData = JSON.parse(localStorage.getItem(WEEKLY_FOCUS_KEY) || "{}") || {}; } catch (_) { weeklyFocusData = {}; }
-  function weeklyFocusKeyForNow() { const d=new Date(); const day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); d.setHours(0,0,0,0); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  // The focus week turns over on Saturday at 11:59 PM. Shifting the clock forward
+  // 24h 1m (Sat 11:59 PM -> Mon 12:00 AM) keeps the Monday-dated week keys already
+  // stored in the cloud, so the current week's entries carry on until then.
+  const WEEKLY_FOCUS_RESET_SHIFT_MS = (24 * 60 + 1) * 60 * 1000;
+  function weeklyFocusKeyForNow() { const d=new Date(Date.now()+WEEKLY_FOCUS_RESET_SHIFT_MS); const day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); d.setHours(0,0,0,0); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
   function weeklyFocusRecord(id) { const wk=weeklyFocusKeyForNow(); if(!weeklyFocusData[wk]) weeklyFocusData[wk]={}; return weeklyFocusData[wk][String(id)] || {focus:"",followed_up:false}; }
   let weeklyFocusCloudTimer = null;
   function weeklyFocusWeekEnd(weekStart) { const d=new Date(weekStart+"T12:00:00"); d.setDate(d.getDate()+6); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -2214,17 +2406,57 @@
     const bucket={}; (Array.isArray(snap)?snap:[]).forEach(item=>{if(item&&item.member_id!=null) bucket[String(item.member_id)]={focus:String(item.focus||""),followed_up:!!item.followed_up,updated_at:item.updated_at||row.updated_at||""};});
     weeklyFocusData[String(row.week_start)]=Object.assign({},weeklyFocusData[String(row.week_start)]||{},bucket);
     try{localStorage.setItem(WEEKLY_FOCUS_KEY,JSON.stringify(weeklyFocusData));}catch(e){}
+    if(typeof pzRenderDailyFocus==="function") pzRenderDailyFocus();
     const active=document.activeElement;
     if(!active || !active.classList || !active.classList.contains("weekly-focus-input")) { if(typeof renderTableStructure==="function"){renderTableStructure(); if(typeof updateTotals==="function") updateTotals();} }
   }
   async function loadWeeklyFocusCloud() {
     if(!gbSupabase) return false; const {data:rows,error}=await gbSupabase.from("gb_focus_follow_weekly_history").select("week_start,snapshot,updated_at").order("week_start",{ascending:false}); if(error) throw error;
     (rows||[]).forEach(applyWeeklyFocusCloudRow);
+    if(typeof pzRenderDailyFocus==="function") pzRenderDailyFocus();
     try{localStorage.setItem(WEEKLY_FOCUS_KEY,JSON.stringify(weeklyFocusData));}catch(e){}
     if(typeof renderTableStructure==="function"){renderTableStructure(); if(typeof updateTotals==="function") updateTotals();}
     return true;
   }
   function saveWeeklyFocus(id,field,value) { const wk=weeklyFocusKeyForNow(); if(!weeklyFocusData[wk]) weeklyFocusData[wk]={}; const key=String(id); const rec=weeklyFocusData[wk][key] || {focus:"",followed_up:false}; rec[field]=field==="followed_up" ? !!value : String(value==null?"":value); rec.updated_at=new Date().toISOString(); weeklyFocusData[wk][key]=rec; try { localStorage.setItem(WEEKLY_FOCUS_KEY,JSON.stringify(weeklyFocusData)); } catch(e) { console.warn("Weekly focus save failed",e); } queueWeeklyFocusCloudSync(); }
+  // ===== Today's Focus =====
+  // Stored as one extra entry in the current week's focus snapshot
+  // (member_id "__daily_focus__YYYY-MM-DD"), so it syncs to every iPad
+  // through the same cloud row and realtime channel as Weekly Focus.
+  const PZ_DAILY_FOCUS_PREFIX = "__daily_focus__";
+  function pzDailyFocusId() { return PZ_DAILY_FOCUS_PREFIX + getTodayString(); }
+  function pzDailyFocusText() {
+    const id = pzDailyFocusId(); let best = null;
+    Object.keys(weeklyFocusData || {}).forEach(wk => { const r = weeklyFocusData[wk] && weeklyFocusData[wk][id]; if (r && (!best || String(r.updated_at||"") > String(best.updated_at||""))) best = r; });
+    return best ? String(best.focus || "") : "";
+  }
+  function pzSizeDailyFocus(el) { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; }
+  function pzRenderDailyFocus() {
+    const el = document.getElementById("dailyFocusInput"); if (!el) return;
+    const dateEl = document.getElementById("dailyFocusDate");
+    if (dateEl) { const d = new Date(getTodayString() + "T12:00:00"); dateEl.textContent = d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }); }
+    if (document.activeElement !== el) { el.value = pzDailyFocusText(); pzSizeDailyFocus(el); }
+  }
+  let pzDailyFocusStatusTimer = null;
+  function pzSaveDailyFocus(value) {
+    saveWeeklyFocus(pzDailyFocusId(), "focus", value);
+    const st = document.getElementById("dailyFocusStatus");
+    if (st) { st.textContent = "Saving…"; clearTimeout(pzDailyFocusStatusTimer); pzDailyFocusStatusTimer = setTimeout(() => { st.textContent = "Saved • Shows on every iPad"; }, 900); }
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    const el = document.getElementById("dailyFocusInput"); if (!el) return;
+    el.addEventListener("input", () => { pzSizeDailyFocus(el); pzSaveDailyFocus(el.value); });
+    el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); el.blur(); } });
+    el.addEventListener("blur", () => { el.value = el.value.trim(); pzSizeDailyFocus(el); });
+    pzRenderDailyFocus();
+    let pzFocusWeek = weeklyFocusKeyForNow();
+    setInterval(() => {
+      pzRenderDailyFocus(); // picks up the new day after rollover
+      const wk = weeklyFocusKeyForNow();
+      const editing = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("weekly-focus-input");
+      if (wk !== pzFocusWeek && !editing) { pzFocusWeek = wk; renderTableStructure(); if (typeof updateTotals === "function") updateTotals(); }
+    }, 60 * 1000);
+  });
   function buildRowElement(p) {
     const isLive = (currentTab === 'daily');
     const isPrior = (currentTab === 'prior');
@@ -2237,7 +2469,7 @@
       tr.innerHTML = `
         <td class="col-sticky">
           <div class="name-cell-wrap" onclick="toggleCheckIn('${String(p.id).replace(/'/g, "\'")}')">
-            <span class="chk-badge" id="chk-badge-${p.id}">${p.checkedIn ? '✅' : '◻️'}</span>
+            <span class="chk-badge" id="chk-badge-${p.id}">${p.checkedIn ? '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>' : ''}</span>
             <div class="name-cell">
               <span class="member-name" id="name-${p.id}">${escapeHtml(formatMemberName(p.name))}</span>
               <span class="role-tag">${escapeHtml(p.role)}</span>
@@ -2285,9 +2517,6 @@
             <option value="Extend" ${p.step === 'Extend' ? 'selected' : ''}>Extend</option>
           </select>
         </td>
-        <td>
-          <textarea class="notes-input" id="notes-${p.id}" rows="1" placeholder="Add note / focus..." onclick="event.stopPropagation()" onfocus="beginNoteEdit(this)" oninput="saveNote('${String(p.id).replace(/'/g, "\'")}', this.value)" onblur="endNoteEdit(this)">${escapeHtml(p.notes || '')}</textarea>
-        </td>
         <td><textarea class="weekly-focus-input" id="weekly-focus-${p.id}" rows="2" placeholder="Set this week's focus..." onclick="event.stopPropagation()" oninput="saveWeeklyFocus('${p.id}','focus',this.value)">${escapeHtml(weeklyFocusRecord(p.id).focus || "")}</textarea></td>
         <td style="text-align:center;"><input class="weekly-followup-check" type="checkbox" aria-label="Follow-up completed" ${weeklyFocusRecord(p.id).followed_up ? "checked" : ""} onchange="saveWeeklyFocus('${p.id}','followed_up',this.checked)"></td>
       `;
@@ -2295,13 +2524,13 @@
       // Prior Day Read-Only View
       const hits = getHitCount(p);
       let slamBadge = `<span class="badge-progress">${hits}/4</span>`;
-      if (hits === 4) slamBadge = `<span class="badge-grand-slam">🏆 GRAND SLAM!</span>`;
-      else if (hits === 3) slamBadge = `<span class="badge-progress almost">🎯 3/4 (1 Away)</span>`;
+      if (hits === 4) slamBadge = `<span class="badge-grand-slam"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Grand Slam</span>`;
+      else if (hits === 3) slamBadge = `<span class="badge-progress almost">3/4 · 1 away</span>`;
 
       tr.innerHTML = `
         <td class="col-sticky">
           <div class="name-cell-wrap" style="cursor: default;">
-            <span class="chk-badge">${p.checkedIn ? '✅' : '◻️'}</span>
+            <span class="chk-badge">${p.checkedIn ? '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>' : ''}</span>
             <div class="name-cell">
               <span class="member-name">${escapeHtml(formatMemberName(p.name))}</span>
               <span class="role-tag">${escapeHtml(p.role)}</span>
@@ -2316,12 +2545,12 @@
         <td style="text-align:center;"><span class="aggregate-val">${p.biz || 0}</span></td>
         <td style="text-align:center;"><span class="aggregate-val">${p.acc || 0}</span></td>
         <td style="text-align:center;"><span style="font-weight:600; font-size:12px;">${escapeHtml(p.step || '-')}</span></td>
-        <td><span style="font-size: 12px; color: var(--text-secondary);">${escapeHtml(p.notes || '-')}</span></td><td><span style="font-size:12px;">${escapeHtml(weeklyFocusRecord(p.id).focus || "-")}</span></td><td style="text-align:center;">${weeklyFocusRecord(p.id).followed_up ? "✓" : "—"}</td>
+        <td><span style="font-size:12px;">${escapeHtml(weeklyFocusRecord(p.id).focus || "-")}</span></td><td style="text-align:center;">${weeklyFocusRecord(p.id).followed_up ? "✓" : "—"}</td>
       `;
     } else {
       // Aggregate view (Weekly, Monthly, Quarterly)
       const slamBadge = p.slamsAchieved > 0 
-        ? `<span class="badge-grand-slam">🏆 ${p.slamsAchieved} Grand Slam${p.slamsAchieved > 1 ? 's' : ''}</span>`
+        ? `<span class="badge-grand-slam"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>${p.slamsAchieved} Grand Slam${p.slamsAchieved > 1 ? 's' : ''}</span>`
         : `<span class="badge-progress">0 Slams</span>`;
       
       tr.innerHTML = `
@@ -2338,7 +2567,6 @@
         <td style="text-align:center;"><span class="aggregate-val">${p.demo || 0}</span></td>
         <td style="text-align:center;"><span class="aggregate-val">${p.ac}</span></td>
         <td style="text-align:center;"><span class="aggregate-val">${p.pz}</span></td>
-        <td style="text-align:center;"><span class="aggregate-val">${p.upgrade || 0}</span></td>
         <td style="text-align:center;"><span class="aggregate-val">${p.biz}</span></td>
         <td style="text-align:center;"><span class="aggregate-val">${p.acc}</span></td>
         <td style="text-align:center;"><span style="color: var(--text-secondary); font-size: 12px;">${p.shiftsWorked > 0 ? (p.ac / p.shiftsWorked).toFixed(1) + ' AC/shift' : '-'}</span></td>
@@ -2364,6 +2592,7 @@
         renderRow(p.id);
       }
     });
+    reorderRows();
   }
 
   function toggleCheckIn(index) {
@@ -2399,10 +2628,10 @@
     const badge = document.getElementById(`chk-badge-${index}`);
     if (member.checkedIn) {
       if (row) row.classList.add('checked-in-row');
-      if (badge) badge.textContent = '✅';
+      if (badge) badge.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>';
     } else {
       if (row) row.classList.remove('checked-in-row');
-      if (badge) badge.textContent = '◻️';
+      if (badge) badge.innerHTML = '';
     }
   }
 
@@ -2482,7 +2711,7 @@
         const divIn = document.createElement('tr');
         divIn.className = 'section-divider-row';
         divIn.id = 'header-checked-in';
-        divIn.innerHTML = `<td colspan="10" class="col-sticky">🟢 ${isLive ? 'On Shift / Checked In' : 'Active on Shift'} (${checkedMembers.length})</td>`;
+        divIn.innerHTML = `<td colspan="10" class="col-sticky"><span class="pz-live-dot"></span>${isLive ? 'On Shift / Checked In' : 'Active on Shift'} (${checkedMembers.length})</td>`;
         tbody.appendChild(divIn);
 
         checkedMembers.forEach(d => {
@@ -2495,7 +2724,7 @@
         const divOut = document.createElement('tr');
         divOut.className = 'section-divider-row';
         divOut.id = 'header-not-checked-in';
-        divOut.innerHTML = `<td colspan="10" class="col-sticky"><button type="button" onclick="toggleUncheckedMembersCollapsed()" aria-expanded="${!uncheckedMembersCollapsed}" style="width:100%;text-align:left;background:transparent;border:0;color:inherit;font:inherit;padding:0;cursor:pointer;">${uncheckedMembersCollapsed ? '▸' : '▾'} ⚪ Not Checked In (${uncheckedMembers.length}) · ${uncheckedMembersCollapsed ? 'Show' : 'Hide'}</button></td>`;
+        divOut.innerHTML = `<td colspan="10" class="col-sticky" onclick="toggleUncheckedMembersCollapsed()" role="button" tabindex="0" aria-expanded="${!uncheckedMembersCollapsed}" style="cursor:pointer; user-select:none;">${uncheckedMembersCollapsed ? '▸' : '▾'} Other Team Members (${uncheckedMembers.length}) — ${uncheckedMembersCollapsed ? 'Show' : 'Hide'}</td>`;
         tbody.appendChild(divOut);
 
         uncheckedMembers.forEach(d => {
@@ -2738,10 +2967,10 @@
     if (elSlam) {
       const hits = getHitCount(member);
       if (hits === 4) {
-        elSlam.innerHTML = `<span class="badge-grand-slam">🏆 GRAND SLAM!</span>`;
+        elSlam.innerHTML = `<span class="badge-grand-slam"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Grand Slam</span>`;
         if (rowEl) rowEl.classList.add("grand-slam-row");
       } else if (hits === 3) {
-        elSlam.innerHTML = `<span class="badge-progress almost">🎯 3/4 (1 Away)</span>`;
+        elSlam.innerHTML = `<span class="badge-progress almost">3/4 · 1 away</span>`;
         if (rowEl) rowEl.classList.remove("grand-slam-row");
       } else if (hits > 0) {
         elSlam.innerHTML = `<span class="badge-progress">${hits}/4</span>`;
@@ -2781,15 +3010,15 @@
     const isPrior = (currentTab === 'prior');
 
     if (isLive) {
-      document.getElementById("lbl-kpi-checkin").textContent = "👥 Checked In";
+      document.getElementById("lbl-kpi-checkin").innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-people"/></svg>Checked In';
       document.getElementById("kpi-checkin").textContent = `${totCheckin} / ${list.length}`;
       document.getElementById("tot-slam").textContent = `${totSlam} / ${list.length}`;
     } else if (isPrior) {
-      document.getElementById("lbl-kpi-checkin").textContent = "👥 Prior Shift Staff";
+      document.getElementById("lbl-kpi-checkin").innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-people"/></svg>Prior Shift Staff';
       document.getElementById("kpi-checkin").textContent = `${totCheckin} / ${list.length}`;
       document.getElementById("tot-slam").textContent = `${totSlam} / ${list.length}`;
     } else {
-      document.getElementById("lbl-kpi-checkin").textContent = "👥 Total Shifts";
+      document.getElementById("lbl-kpi-checkin").innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-people"/></svg>Total Shifts';
       document.getElementById("kpi-checkin").textContent = `${totCheckin} Shifts`;
       document.getElementById("tot-slam").textContent = `${totSlam} Slams`;
     }
@@ -2895,19 +3124,21 @@
       periodSelector.style.display = 'none';
       if (btnClearCheckins) btnClearCheckins.style.display = 'inline-flex';
       if (btnReset) btnReset.style.display = 'inline-flex';
-      document.getElementById('th-notes').textContent = 'Notes / Focus';
-      document.getElementById('tot-notes').textContent = '-';
+      document.getElementById('th-notes').style.display = 'none';
+      document.getElementById('tot-notes').style.display = 'none';
     } else if (tab === 'prior') {
       periodSelector.style.display = 'inline-block';
       if (btnClearCheckins) btnClearCheckins.style.display = 'none';
       if (btnReset) btnReset.style.display = 'none';
-      document.getElementById('th-notes').textContent = 'Notes / Focus';
-      document.getElementById('tot-notes').textContent = 'Prior Snapshot';
+      document.getElementById('th-notes').style.display = 'none';
+      document.getElementById('tot-notes').style.display = 'none';
       populatePeriodSelector('prior');
     } else {
       periodSelector.style.display = 'inline-block';
       if (btnClearCheckins) btnClearCheckins.style.display = 'none';
       if (btnReset) btnReset.style.display = 'none';
+      document.getElementById('th-notes').style.display = '';
+      document.getElementById('tot-notes').style.display = '';
       document.getElementById('th-notes').textContent = 'Performance Pace';
       document.getElementById('tot-notes').textContent = 'Store Summary';
       populatePeriodSelector(tab);
@@ -3022,14 +3253,98 @@
     );
   }
 
-  async function archiveCurrentDay(silent = false, targetDate = null) {
+  // Pick the day the shared board should be archived as, from the shared rows.
+  // Returns { done:true } when another iPad has already rolled the board over,
+  // { adopt:true } when the board carries an old shift_date but was in use
+  // today (a missed rollover days ago, then a full day of taps), and otherwise
+  // { closingDate }.
+  function gbResolveClosingDay(rows, today) {
+    const dates = (rows || []).map(r => String((r && r.shift_date) || '').slice(0, 10))
+      .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+    if (!dates.length || dates.every(d => d >= today)) return { done: true };
+    const liveDay = gbLiveDayFromRows(rows.filter(r => String(r.shift_date || '').slice(0, 10) < today)) || dates.sort()[0];
+    const latestTs = Math.max(0, ...rows.map(r => Date.parse(r.updated_at || '') || 0));
+    const latestDay = latestTs ? gbBusinessDayOf(new Date(latestTs)) : liveDay;
+    const yesterday = shiftDateString(today, -1);
+    if (latestDay >= today && liveDay < yesterday) return { adopt: true };
+    let closingDate = liveDay;
+    const lastUsed = latestDay < today ? latestDay : yesterday;
+    if (lastUsed > closingDate) closingDate = lastUsed;
+    return { closingDate: closingDate };
+  }
+
+  async function gbReadSharedRows() {
+    const { data: rows, error } = await gbSupabase
+      .from(GB_SUPABASE_TABLE)
+      .select('*')
+      .eq('removed', false)
+      .order('name', { ascending: true });
+    if (error) throw error;
+    return rows || [];
+  }
+
+  // Put every active row on one shift date so the archive RPC (which refuses a
+  // board spread across several dates) can run. Rows dated before today are
+  // moved with one filtered update: once any iPad's archive has reset the
+  // board, no row is older than today, so a late iPad's update matches
+  // nothing. A row dated today or later on a board that has not rolled over
+  // is a stray (for example a member added after 4 PM, when the server's UTC
+  // date is already tomorrow); it is moved only if its revision is unchanged
+  // since it was read, so a row another iPad just reset is never touched.
+  async function gbAlignShiftDates(rows, closingDate, today) {
+    const { error } = await gbSupabase
+      .from(GB_SUPABASE_TABLE)
+      .update({ shift_date: closingDate })
+      .eq('removed', false)
+      .lt('shift_date', today)
+      .neq('shift_date', closingDate);
+    if (error) throw error;
+    const strays = rows.filter(r => String(r.shift_date || '').slice(0, 10) >= today);
+    for (const r of strays) {
+      const res = await gbSupabase
+        .from(GB_SUPABASE_TABLE)
+        .update({ shift_date: closingDate })
+        .eq('id', r.id)
+        .eq('revision', r.revision);
+      if (res.error) throw res.error;
+    }
+  }
+
+  // The add RPC stamps a new member with the server's UTC date, which runs a
+  // day ahead every evening after 4 PM Pacific. Put the new row on the board's
+  // own shift day so the 11:59 PM archive sees one day across the roster.
+  async function gbStampNewMemberDay(id) {
+    if (!gbSupabase) return;
+    try {
+      const res = await gbSupabase
+        .from(GB_SUPABASE_TABLE)
+        .update({ shift_date: activeShiftDate || getTodayString() })
+        .eq('id', String(id));
+      if (res.error) syncWarn('Could not set the new member\'s shift date', res.error);
+    } catch (e) { syncWarn('Could not set the new member\'s shift date', e); }
+  }
+
+  async function gbFinishRolloverLocally(message) {
+    activeShiftDate = getTodayString();
+    lastVersion = nextVersion();
+    clearPending();
+    await gbLoadCentralMembers();
+    activeShiftDate = getTodayString();
+    saveLocalState();
+    renderTableStructure(); updateTotals(); reorderRows();
+    if (message) flashAutoSaveBadge(message);
+    setSyncBadge('🟢 Central Supabase Sync Active');
+  }
+
+  async function archiveCurrentDay(silent = false, targetDate = null, manual = false) {
     if (!gbSupabase || !gbCentralReady) {
       if (!silent) alert('⚠️ GB cloud sync is not ready. The day was NOT cleared.');
       setSyncBadge('🔴 GB Daily Save Failed — Live data NOT cleared');
       return false;
     }
 
-    const closingDate = targetDate || activeShiftDate || getTodayString();
+    const today = getTodayString();
+    let closingDate = targetDate || activeShiftDate || today;
     if (closingDate === getTodayString() && currentTab !== 'daily') {
       // No-op guard; the archive function is allowed from any tab, but never
       // accidentally archives today's still-active shift unless explicitly called.
@@ -3039,13 +3354,33 @@
     // This captures the latest values from all iPads, not just this device.
     let latestRows = null;
     try {
-      const { data: rows, error } = await gbSupabase
-        .from(GB_SUPABASE_TABLE)
-        .select('*')
-        .eq('removed', false)
-        .order('name', { ascending: true });
-      if (error) throw error;
-      latestRows = rows || [];
+      latestRows = await gbReadSharedRows();
+      if (!manual) {
+        const plan = gbResolveClosingDay(latestRows, today);
+        if (plan.done) {
+          // Another iPad already archived and reset the board.
+          await gbFinishRolloverLocally('');
+          syncLog('GB ROLLOVER ALREADY DONE BY ANOTHER IPAD', { today });
+          return true;
+        }
+        if (plan.adopt) {
+          // Old shift_date, but the counts on the board are from today: keep
+          // them and relabel the board as today, to be archived at 11:59 PM.
+          const { error } = await gbSupabase
+            .from(GB_SUPABASE_TABLE)
+            .update({ shift_date: today })
+            .eq('removed', false)
+            .lt('shift_date', today);
+          if (error) throw error;
+          await gbFinishRolloverLocally('');
+          syncLog('GB BOARD RELABELED AS TODAY', { today });
+          return true;
+        }
+        closingDate = plan.closingDate;
+      }
+      await gbAlignShiftDates(latestRows, closingDate, today);
+      latestRows = (await gbReadSharedRows())
+        .filter(r => String(r.shift_date || '').slice(0, 10) === closingDate);
     } catch (e) {
       syncWarn('GB archive could not read current shared data', e);
       if (!silent) alert('⚠️ Could not read the shared GB data. Nothing was cleared.');
@@ -3071,6 +3406,7 @@
             shift_date: getTodayString()
           })
           .eq('removed', false)
+          .eq('shift_date', closingDate)
           .select('id');
         if (error) throw error;
         if (!resetRows) throw new Error('The empty-shift reset was not confirmed.');
@@ -3129,6 +3465,18 @@
       syncLog('GB DAILY ARCHIVE + RESET COMPLETE', { archiveDate: closingDate, members: snapshotData.length });
       return true;
     } catch (e) {
+      // Two iPads can reach 11:59 PM together. The second one's archive call
+      // is refused because the first already reset the board; that is a
+      // success, not a failure, so check before raising the alarm.
+      if (!manual) {
+        try {
+          if (gbResolveClosingDay(await gbReadSharedRows(), getTodayString()).done) {
+            await gbFinishRolloverLocally('');
+            syncLog('GB ROLLOVER COMPLETED BY ANOTHER IPAD', { archiveDate: closingDate });
+            return true;
+          }
+        } catch (_) {}
+      }
       syncWarn('GB DAILY ARCHIVE FAILED — LIVE DATA NOT CLEARED', e);
       setSyncBadge('🔴 GB Daily Save Failed — Live data NOT cleared');
       if (!silent) alert(`❌ GB daily save failed.\n\n${e.message || e}\n\nYour live data was NOT cleared.`);
@@ -3149,7 +3497,7 @@
     if (!confirm(`Save the complete GB team for ${closingDate} and start a new day?\n\nAll team-member metrics will be archived first. The live board will then reset for today.`)) {
       return;
     }
-    const ok = await archiveCurrentDay(false, closingDate);
+    const ok = await archiveCurrentDay(false, closingDate, true);
     if (ok) switchTab('daily');
   }
 
@@ -3159,7 +3507,7 @@
   let gbArchiveRunning = false;
   let gbLastArchivedDay = '';
   async function scheduledGbDailyArchive() {
-    if (gbArchiveRunning || !gbCentralReady || !stateHydrated) return false;
+    if (!gbCentralReady || !stateHydrated) return false;
     const today = getTodayString();
     const liveDay = activeShiftDate || today;
     if (!liveDay || liveDay === today || gbLastArchivedDay === liveDay) return false;
@@ -3170,32 +3518,32 @@
     return archived;
   }
 
+  async function gbRunRolloverCheck() {
+    if (gbArchiveRunning) return false;
+    gbArchiveRunning = true;
+    try { return await scheduledGbDailyArchive(); }
+    catch (e) { syncWarn('GB scheduled rollover check failed; will retry', e); return false; }
+    finally { gbArchiveRunning = false; }
+  }
+
   function startGbDailyArchiveEngine() {
     // Check immediately, then continue checking every 15 seconds. This makes
     // the rollover resilient to a missed 11:59 PM tick, offline periods,
     // transient Supabase failures, and iPads waking after midnight.
     if (!window.gbDailyArchiveTimer) {
-      window.gbDailyArchiveTimer = setInterval(async () => {
-        if (gbArchiveRunning) return;
-        gbArchiveRunning = true;
-        try { await scheduledGbDailyArchive(); }
-        catch (e) { syncWarn('GB scheduled rollover check failed; will retry', e); }
-        finally { gbArchiveRunning = false; }
-      }, 15000);
+      window.gbDailyArchiveTimer = setInterval(gbRunRolloverCheck, 15000);
     }
-    scheduledGbDailyArchive().catch(e => syncWarn('GB initial rollover check failed; will retry', e));
+    gbRunRolloverCheck();
   }
 
   function flashAutoSaveBadge(txt) {
     const badge = document.getElementById('autoSaveBadge');
     if (badge) {
-      badge.textContent = txt;
-      badge.style.borderColor = '#34c759';
-      badge.style.color = '#34c759';
+      badge.textContent = pzStripEmoji(txt);
+      badge.dataset.state = pzBadgeState(txt) === 'bad' ? 'bad' : 'live';
       setTimeout(() => {
-        badge.textContent = '💾 Real-Time Sync';
-        badge.style.borderColor = '';
-        badge.style.color = '';
+        badge.textContent = 'Real-Time Sync';
+        delete badge.dataset.state;
       }, 8000);
     }
   }
@@ -3237,7 +3585,7 @@
         </div>
         <div class="history-actions">
           <button class="secondary" style="min-height: 32px; padding: 4px 10px; font-size: 12px;" onclick="viewHistoryInPriorTab('${rec.date}')">👁️ View Day</button>
-          <button class="secondary" style="min-height: 32px; padding: 4px 10px; font-size: 12px;" onclick="exportHistoryCSV(${idx})">📥 Export CSV</button>
+          <button class="secondary" style="min-height: 32px; padding: 4px 10px; font-size: 12px;" onclick="exportHistoryCSV(${idx})"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Export CSV</button>
           <button class="secondary" style="min-height: 32px; padding: 4px 10px; font-size: 12px;" onclick="restoreHistoryToLive(${idx})">🔄 Restore to Live</button>
           <button class="danger" style="min-height: 32px; padding: 4px 8px; font-size: 12px;" onclick="deleteHistoryRecord(${idx})">🗑️</button>
         </div>
@@ -3585,13 +3933,11 @@
   function flashSyncBadge(txt) {
     const el = document.getElementById('syncStatus');
     if (el) {
-      el.textContent = txt;
-      el.style.borderColor = '#34c759';
-      el.style.color = '#34c759';
+      el.textContent = pzStripEmoji(txt);
+      el.dataset.state = pzBadgeState(txt) === 'bad' ? 'bad' : 'live';
       setTimeout(() => {
-        el.textContent = '🟢 Live Cloud Multi-Device Sync Active';
-        el.style.borderColor = '';
-        el.style.color = '';
+        el.textContent = 'Live Cloud Multi-Device Sync Active';
+        el.dataset.state = 'live';
       }, 4000);
     }
   }
@@ -3951,6 +4297,7 @@
             p_role: payload.member.role,
             p_client_id: CLIENT_ID
           });
+          await gbStampNewMemberDay(payload.member.id);
         }
       } catch (e) {
         syncWarn('Central sync operation failed', payload.type, e);
@@ -4137,6 +4484,7 @@
       await gbCentralRPC('gb_focus_follow_add', {
         p_id: newId, p_name: cleanName, p_role: cleanRole, p_client_id: CLIENT_ID
       });
+      await gbStampNewMemberDay(newId);
       data.push(member);
       saveLocalState(); renderTableStructure(); updateTotals(); scheduleReorder();
       flashAutoSaveBadge('➕ Team Member Added');
@@ -4261,9 +4609,26 @@
   function initCloudSync() { /* central Supabase sync initialized below */ }
 
 
+  // Apple Neutral theme: the leading emoji becomes a coloured status dot
+  function pzBadgeState(txt) {
+    const t = String(txt || '');
+    if (/^(🔴|⚠️)/u.test(t)) return 'bad';
+    if (/^(🟢|✅)/u.test(t)) return 'live';
+    return 'idle';
+  }
+  function pzStripEmoji(txt) {
+    return String(txt || '').replace(/^[\p{Extended_Pictographic}\u{FE0F}\u{200D}\s]+/u, '');
+  }
+  function pzIconLabel(label) {
+    const map = {'🍎':'shield','🔄':'swap','💼':'brief','🎧':'phones','🏆':'trophy','⭐':'star','📈':'trend','🏁':'flag'};
+    const t = String(label || '');
+    if (/^🆙 T@A Sign🆙/u.test(t)) return '<svg class="ic" aria-hidden="true"><use href="#i-sign"/></svg>T@A Sign Up';
+    for (const e in map) if (t.startsWith(e + ' ')) return '<svg class="ic" aria-hidden="true"><use href="#i-' + map[e] + '"/></svg>' + t.slice(e.length + 1);
+    return t;
+  }
   function setSyncBadge(txt) {
     const el = document.getElementById('syncStatus');
-    if (el) el.textContent = txt;
+    if (el) { el.dataset.state = pzBadgeState(txt); el.textContent = pzStripEmoji(txt); }
   }
 
   /* 🔒 1-HOUR PASSCODE SECURITY GATE */
@@ -4645,13 +5010,13 @@
       return {team,people,totals,slams,slamBonus,taaSlamBonus,nps,coachBonus,coachRequests,points,rows};
     });
     const rankedTeams=[...teamTotals].sort((a,b)=>b.points-a.points||a.team.label.localeCompare(b.team.label));
-    const compareHtml='<article class="team-performance-card" style="grid-column:1/-1"><h2>🏁 Coach vs Coach · Team Comparison</h2><p class="team-performance-sub">Live totals calculated from every assigned roster member · zero activity remains visible</p><div class="team-metric-grid">'+rankedTeams.map((t,i)=>'<div class="team-metric"><span>'+(i===0?'🥇':'🥈')+' '+escapeGBChallenge(t.team.label)+' · Rank '+(i+1)+'</span><strong>'+t.points+' points</strong></div>').join('')+cats.map(([k,label])=>'<div class="team-metric"><span>'+label+' · Jerome</span><strong>'+teamTotals[0].totals[k]+'</strong></div><div class="team-metric"><span>'+label+' · Shane</span><strong>'+teamTotals[1].totals[k]+'</strong></div>').join('')+'</div></article>';
+    const compareHtml='<article class="team-performance-card" style="grid-column:1/-1"><h2><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>Coach vs Coach · Team Comparison</h2><p class="team-performance-sub">Live totals calculated from every assigned roster member · zero activity remains visible</p><div class="team-metric-grid">'+rankedTeams.map((t,i)=>'<div class="team-metric"><span>'+(i===0?'🥇':'🥈')+' '+escapeGBChallenge(t.team.label)+' · Rank '+(i+1)+'</span><strong>'+t.points+' points</strong></div>').join('')+cats.map(([k,label])=>'<div class="team-metric"><span>'+label+' · Jerome</span><strong>'+teamTotals[0].totals[k]+'</strong></div><div class="team-metric"><span>'+label+' · Shane</span><strong>'+teamTotals[1].totals[k]+'</strong></div>').join('')+'</div></article>';
     const host=document.getElementById('gbChallengeStandings');
     const dailyStatus=(daily.ambiguous.size?(' · '+daily.ambiguous.size+' ambiguous name match(es) remain excluded to prevent double counting'):'')+
       (daily.unassigned.size?(' · '+daily.unassigned.size+' active name(s) have activity but are not assigned to either coach: '+Array.from(daily.unassigned.keys()).sort().join(', ')):'');
     host.innerHTML=compareHtml+'<div style="grid-column:1/-1;color:var(--text-secondary);font-size:12px;margin:0 0 2px;">Daily metrics sync from the live tracker and archived days starting '+GB_CHALLENGE_START_DATE+'. Grand Slams are calculated per person per day. NPS and Coach Requests remain editable.'+dailyStatus+'</div>'+rankedTeams.map(t=>{
       const totalBase=Object.values(t.totals).reduce((n,v)=>n+v,0);
-      return '<article class="team-performance-card"><h2>'+escapeGBChallenge(t.team.label)+'</h2><div class="team-performance-sub">'+t.people.length+' assigned · Competition-to-date totals</div><div class="team-metric-grid">'+cats.map(([k,label])=>'<div class="team-metric"><span>'+label+'</span><strong>'+t.totals[k]+'</strong></div>').join('')+'<div class="team-metric"><span>🏆 Grand Slams</span><strong>'+t.slams+'</strong></div><div class="team-metric"><span>⭐ Slam Bonus</span><strong>+'+t.slamBonus+'</strong></div><div class="team-metric"><span>📈 NPS Bonus</span><strong>+'+t.nps+'</strong></div><div class="team-metric"><span>🙋 Coach Request Bonus</span><strong>+'+t.coachBonus+'</strong></div><div class="team-metric"><span>🏁 Total Points</span><strong>'+t.points+'</strong></div></div><div class="team-section-title">Individual Contributions</div><div class="team-roster-wrap"><table class="team-roster-table"><thead><tr><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Team Member">Team Member <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by AppleCare+">AppleCare+ <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by PZ Conversion">PZ Conversion <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Business">Business <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Accessories">Accessories <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Grand Slams">Grand Slams <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Slam Bonus">Slam Bonus <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by T@A Grand Slam Bonus">T@A Slam Bonus <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by NPS Streaks">NPS Streaks <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by NPS Bonus">NPS Bonus <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Coach Requests">Coach Requests <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Coach Bonus">Coach Bonus <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Points">Points <span class="sort-indicator" aria-hidden="true">↕</span></th></tr></thead><tbody>'+t.rows.map(m=>'<tr><td>'+escapeGBChallenge(m.name)+'</td>'+cats.map(([k])=>'<td>'+m.cats[k]+'</td>').join('')+'<td>'+m.slams+'</td><td>+'+m.slamBonus+'</td><td>+'+m.taaSlamBonus+'</td><td><input class="gb-nps-streak-input" type="number" min="0" step="1" inputmode="numeric" aria-label="NPS streaks for '+escapeGBChallenge(m.name)+'" data-nps-member="'+escapeGBChallenge(m.name)+'" value="'+m.npsStreaks+'" style="width:76px;max-width:100%;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border);border-radius:7px;padding:6px;text-align:center;"></td><td>+'+m.npsBonus+'</td><td><input class="gb-coach-request-input" type="number" min="0" step="1" inputmode="numeric" aria-label="Coach requests for '+escapeGBChallenge(m.name)+'" data-coach-member="'+escapeGBChallenge(m.name)+'" value="'+m.coachRequests+'" style="width:76px;max-width:100%;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border);border-radius:7px;padding:6px;text-align:center;"></td><td>+'+m.coachBonus+'</td><td><strong>'+(Object.values(m.cats).reduce((n,v)=>n+v,0)+m.slamBonus+m.taaSlamBonus+m.npsBonus+m.coachBonus)+'</strong></td></tr>').join('')+'<tr class="team-total-row"><td>Team Total</td>'+cats.map(([k])=>'<td>'+t.totals[k]+'</td>').join('')+'<td>'+t.slams+'</td><td>+'+t.slamBonus+'</td><td>+'+t.taaSlamBonus+'</td><td>'+t.people.reduce((n,m)=>n+m.npsStreaks,0)+'</td><td>+'+t.nps+'</td><td>'+t.coachRequests+'</td><td>+'+t.coachBonus+'</td><td>'+t.points+'</td></tr></tbody></table></div></article>';
+      return '<article class="team-performance-card"><h2>'+escapeGBChallenge(t.team.label)+'</h2><div class="team-performance-sub">'+t.people.length+' assigned · Competition-to-date totals</div><div class="team-metric-grid">'+cats.map(([k,label])=>'<div class="team-metric"><span>'+pzIconLabel(label)+'</span><strong>'+t.totals[k]+'</strong></div>').join('')+'<div class="team-metric"><span><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Grand Slams</span><strong>'+t.slams+'</strong></div><div class="team-metric"><span><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Slam Bonus</span><strong>+'+t.slamBonus+'</strong></div><div class="team-metric"><span><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg>NPS Bonus</span><strong>+'+t.nps+'</strong></div><div class="team-metric"><span>🙋 Coach Request Bonus</span><strong>+'+t.coachBonus+'</strong></div><div class="team-metric"><span><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>Total Points</span><strong>'+t.points+'</strong></div></div><div class="team-section-title">Individual Contributions</div><div class="team-roster-wrap"><table class="team-roster-table"><thead><tr><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Team Member">Team Member <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by AppleCare+">AppleCare+ <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by PZ Conversion">PZ Conversion <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Business">Business <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Accessories">Accessories <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Grand Slams">Grand Slams <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Slam Bonus">Slam Bonus <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by T@A Grand Slam Bonus">T@A Slam Bonus <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by NPS Streaks">NPS Streaks <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by NPS Bonus">NPS Bonus <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Coach Requests">Coach Requests <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Coach Bonus">Coach Bonus <span class="sort-indicator" aria-hidden="true">↕</span></th><th class="contribution-sort-header" onclick="sortContributionTable(this)" role="button" tabindex="0" aria-label="Sort by Points">Points <span class="sort-indicator" aria-hidden="true">↕</span></th></tr></thead><tbody>'+t.rows.map(m=>'<tr><td>'+escapeGBChallenge(m.name)+'</td>'+cats.map(([k])=>'<td>'+m.cats[k]+'</td>').join('')+'<td>'+m.slams+'</td><td>+'+m.slamBonus+'</td><td>+'+m.taaSlamBonus+'</td><td><input class="gb-nps-streak-input" type="number" min="0" step="1" inputmode="numeric" aria-label="NPS streaks for '+escapeGBChallenge(m.name)+'" data-nps-member="'+escapeGBChallenge(m.name)+'" value="'+m.npsStreaks+'" style="width:76px;max-width:100%;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border);border-radius:7px;padding:6px;text-align:center;"></td><td>+'+m.npsBonus+'</td><td><input class="gb-coach-request-input" type="number" min="0" step="1" inputmode="numeric" aria-label="Coach requests for '+escapeGBChallenge(m.name)+'" data-coach-member="'+escapeGBChallenge(m.name)+'" value="'+m.coachRequests+'" style="width:76px;max-width:100%;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border);border-radius:7px;padding:6px;text-align:center;"></td><td>+'+m.coachBonus+'</td><td><strong>'+(Object.values(m.cats).reduce((n,v)=>n+v,0)+m.slamBonus+m.taaSlamBonus+m.npsBonus+m.coachBonus)+'</strong></td></tr>').join('')+'<tr class="team-total-row"><td>Team Total</td>'+cats.map(([k])=>'<td>'+t.totals[k]+'</td>').join('')+'<td>'+t.slams+'</td><td>+'+t.slamBonus+'</td><td>+'+t.taaSlamBonus+'</td><td>'+t.people.reduce((n,m)=>n+m.npsStreaks,0)+'</td><td>+'+t.nps+'</td><td>'+t.coachRequests+'</td><td>+'+t.coachBonus+'</td><td>'+t.points+'</td></tr></tbody></table></div></article>';
     }).join('');
   }
   function escapeGBChallenge(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
