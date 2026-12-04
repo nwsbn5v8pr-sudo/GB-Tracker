@@ -1247,19 +1247,6 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
 .top-bar .btn-group{gap:6px}
 .top-bar .btn-group button{height:34px;min-height:34px;padding:0 12px;font-size:14px;border-radius:10px}
 
-.daily-focus-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"label input date" "label input status";align-items:center;column-gap:16px;row-gap:0;padding:8px 16px;margin:0 0 10px;border-radius:16px;box-shadow:0 4px 14px rgba(0,113,227,.22)}
-.daily-focus-card::after{width:120px;height:120px;right:-40px;top:-50px}
-.daily-focus-head{display:contents}
-.daily-focus-label{grid-area:label;font-size:12px}
-.daily-focus-label .ic{width:16px;height:16px;margin-right:6px}
-.daily-focus-date{grid-area:date;font-size:12px;justify-self:end;position:relative;z-index:1}
-.daily-focus-status{grid-area:status;justify-self:end;font-size:11px;margin-top:0}
-.daily-focus-input{grid-area:input;font-size:clamp(17px,2vw,20px);min-height:30px;padding:2px 0;line-height:1.25}
-@media (max-width:600px){
-  .daily-focus-card{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label date" "input input" "status status"}
-  .daily-focus-status{justify-self:start}
-}
-
 .view-nav{margin-bottom:10px}
 .view-nav .tab-btn{padding-top:5px;padding-bottom:5px;font-size:14px;min-height:32px}
 
@@ -1302,6 +1289,23 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
   .kpi-label{white-space:normal;overflow:visible;font-size:10px;line-height:1.2}
   .kpi-label .ic{display:none}
 }
+
+/* Views in the top row: Daily, the head-to-head view, and a Reports menu */
+.top-bar .btn-group,.top-bar > .btn-group{align-items:center;flex-wrap:wrap!important;overflow:visible!important}
+.top-nav-seg{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;width:auto;margin:0}
+.top-nav-seg .tab-btn{flex:0 0 auto;min-height:34px;height:34px;padding:0 12px;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.top-bar .btn-group .top-nav-seg button{height:34px;min-height:34px;border-radius:9px}
+.top-nav-seg{overflow:visible!important;position:relative;z-index:40}
+.views-menu-wrap{position:relative}
+/* Daily is now a tab in this same row, so the separate Daily (Live) button is redundant */
+#btnDailyLive{display:none!important}
+.views-menu-btn .views-chev{width:10px;height:10px;margin-left:2px;opacity:.7}
+.views-menu{position:absolute!important;top:calc(100% + 6px)!important;left:0!important;right:auto!important;min-width:190px;z-index:60}
+.views-menu .views-item{width:100%;justify-content:flex-start;display:flex;align-items:center;gap:10px;background:transparent;color:var(--text-primary);box-shadow:none;height:auto!important;min-height:42px!important;padding:0 12px;font-size:15px}
+.views-menu .views-item.active{background:var(--tab-active-bg);color:var(--accent);box-shadow:none}
+.views-menu-btn.has-active{background:var(--tab-active-bg);color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,.08),0 1px 1px rgba(0,0,0,.04)}
+.view-nav,.timeframe-nav{margin:0!important}
+#periodSelector{margin:0 0 10px}
 </style>
 
 <style id="gb-neutral-extras">
@@ -1353,6 +1357,20 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
       <span class="sync-badge" id="autoSaveBadge">Real-Time Sync</span>
     </div>
     <div class="btn-group">
+      <div class="segmented-control top-nav-seg" role="tablist" aria-label="Views">
+        <button class="tab-btn active" id="tab-daily" onclick="switchTab('daily')"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Daily</button>
+        <button class="tab-btn" id="tab-challenge" onclick="switchTab('challenge')"><svg class="ic" aria-hidden="true"><use href="#i-medal"/></svg>Coach vs Coach</button>
+        <div class="views-menu-wrap">
+          <button class="tab-btn views-menu-btn" id="viewsMenuBtn" type="button" onclick="pzToggleViewsMenu(event)" aria-haspopup="true" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-bars"/></svg><span id="viewsMenuLabel">Reports</span><svg class="ic views-chev" aria-hidden="true" viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="more-menu views-menu" id="viewsMenu" role="menu">
+            <button class="tab-btn views-item" id="tab-prior" onclick="switchTab('prior')"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Prior Day</button>
+            <button class="tab-btn views-item" id="tab-weekly" onclick="switchTab('weekly')"><svg class="ic" aria-hidden="true"><use href="#i-bars"/></svg>Weekly</button>
+            <button class="tab-btn views-item" id="tab-monthly" onclick="switchTab('monthly')"><svg class="ic" aria-hidden="true"><use href="#i-calgrid"/></svg>Monthly</button>
+            <button class="tab-btn views-item" id="tab-quarterly" onclick="switchTab('quarterly')"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg>Quarterly</button>
+            <button class="tab-btn views-item" id="tab-history" onclick="switchTab('history')"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>History</button>
+          </div>
+        </div>
+      </div>
       <button class="secondary" id="btnAddMember" onclick="addTeamMember()" title="Add new team member"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add Team Member</button>
       <button class="danger" id="btnRemoveMember" onclick="removeTeamMember()" title="Permanently remove team member"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg>Remove Team Member</button>
       <button class="secondary" id="btnUndo" onclick="undoAction()" title="Undo prior action"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
@@ -1389,15 +1407,7 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
 
   <!-- Timeframe Navigation Tabs -->
   <div class="timeframe-nav" id="timeframeNav">
-    <div class="segmented-control">
-      <button class="tab-btn active" id="tab-daily" onclick="switchTab('daily')"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Daily</button>
-      <button class="tab-btn" id="tab-challenge" onclick="switchTab('challenge')"><svg class="ic" aria-hidden="true"><use href="#i-medal"/></svg>Coach vs Coach</button>
-      <button class="tab-btn" id="tab-prior" onclick="switchTab('prior')"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Prior Day</button>
-      <button class="tab-btn" id="tab-weekly" onclick="switchTab('weekly')"><svg class="ic" aria-hidden="true"><use href="#i-bars"/></svg>Weekly</button>
-      <button class="tab-btn" id="tab-monthly" onclick="switchTab('monthly')"><svg class="ic" aria-hidden="true"><use href="#i-calgrid"/></svg>Monthly</button>
-      <button class="tab-btn" id="tab-quarterly" onclick="switchTab('quarterly')"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg>Quarterly</button>
-      <button class="tab-btn" id="tab-history" onclick="switchTab('history')"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>History</button>
-    </div>
+    
     <div class="timeframe-controls">
       <select class="period-selector" id="periodSelector" onchange="onPeriodChange()" style="display:none;"></select>
     </div>
@@ -5129,3 +5139,13 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
 </script>
 </body>
 </html>
+
+<script>
+/* Reports menu (Prior Day, Weekly, Monthly, Quarterly, History) */
+function pzToggleViewsMenu(e){ if(e) e.stopPropagation(); const m=document.getElementById('viewsMenu'),b=document.getElementById('viewsMenuBtn'); if(!m) return; const open=m.classList.toggle('open'); if(b) b.setAttribute('aria-expanded',open?'true':'false'); if(open && typeof closeMoreMenu==='function') closeMoreMenu(); }
+function pzCloseViewsMenu(){ const m=document.getElementById('viewsMenu'),b=document.getElementById('viewsMenuBtn'); if(m) m.classList.remove('open'); if(b) b.setAttribute('aria-expanded','false'); }
+function pzSyncViewsMenu(){ const act=document.querySelector('#viewsMenu .views-item.active'); const lbl=document.getElementById('viewsMenuLabel'), b=document.getElementById('viewsMenuBtn'); if(lbl) lbl.textContent=act?act.textContent.trim():'Reports'; if(b) b.classList.toggle('has-active',!!act); }
+document.addEventListener('click',function(e){ if(!e.target.closest('.views-menu-wrap')) pzCloseViewsMenu(); });
+document.querySelectorAll('#viewsMenu .views-item').forEach(function(it){ it.addEventListener('click',pzCloseViewsMenu); });
+(function(){ if(typeof switchTab!=='function') return; const orig=switchTab; switchTab=function(){ const r=orig.apply(this,arguments); try{ pzSyncViewsMenu(); }catch(e){} return r; }; pzSyncViewsMenu(); })();
+</script>
