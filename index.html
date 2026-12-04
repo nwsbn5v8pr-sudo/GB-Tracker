@@ -1306,6 +1306,11 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
 .views-menu-btn.has-active{background:var(--tab-active-bg);color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,.08),0 1px 1px rgba(0,0,0,.04)}
 .view-nav,.timeframe-nav{margin:0!important}
 #periodSelector{margin:0 0 10px}
+
+/* More menu: same items and placement as the PZ tracker, opening under the button */
+#moreMenu{position:absolute!important;top:calc(100% + 6px)!important;right:0!important;left:auto!important;min-width:220px;max-height:none;overflow:visible;z-index:1000}
+#moreMenu.open{gap:4px}
+#moreMenu button{min-height:42px;padding:8px 12px;gap:12px;font-size:15px;white-space:nowrap}
 </style>
 
 <style id="gb-neutral-extras">
@@ -1378,15 +1383,8 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
       <div class="more-menu-wrap">
         <button class="secondary more-menu-btn" type="button" id="moreMenuButton" aria-haspopup="true" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg>More</button>
         <div class="more-menu" id="moreMenu">
-          <button type="button" onclick="switchTab('prior');closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Prior Day</button>
-          <button type="button" onclick="switchTab('weekly');closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-bars"/></svg>Weekly</button>
-          <button type="button" onclick="switchTab('monthly');closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-calgrid"/></svg>Monthly</button>
-          <button type="button" onclick="switchTab('quarterly');closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg>Quarterly</button>
-          <button type="button" onclick="switchTab('history');closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>History Logs</button>
-          <div class="menu-divider"></div>
-          <button type="button" onclick="manualRollOverGbDay();closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Save & Start New Day</button>
-          <div class="menu-divider"></div>
           <button type="button" onclick="checkAll(false);closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-square"/></svg>Clear Check-Ins</button>
+          <button type="button" onclick="manualRollOverGbDay();closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Save & Start New Day</button>
           <button type="button" onclick="exportCSV();closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Export CSV</button>
           <button type="button" onclick="lockTrackerNow();closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Lock</button>
           <button type="button" class="menu-danger" onclick="resetCounts();closeMoreMenu()"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg>Reset Day</button>
@@ -5148,4 +5146,8 @@ function pzSyncViewsMenu(){ const act=document.querySelector('#viewsMenu .views-
 document.addEventListener('click',function(e){ if(!e.target.closest('.views-menu-wrap')) pzCloseViewsMenu(); });
 document.querySelectorAll('#viewsMenu .views-item').forEach(function(it){ it.addEventListener('click',pzCloseViewsMenu); });
 (function(){ if(typeof switchTab!=='function') return; const orig=switchTab; switchTab=function(){ const r=orig.apply(this,arguments); try{ pzSyncViewsMenu(); }catch(e){} return r; }; pzSyncViewsMenu(); })();
+</script>
+<script>
+/* Keep the More menu on screen: when the button wraps to the left side, open the menu to the right of it */
+(function(){ if(typeof toggleMoreMenu!=='function') return; const orig=toggleMoreMenu; toggleMoreMenu=function(){ const r=orig.apply(this,arguments); try{ const m=document.getElementById('moreMenu'); if(m){ m.style.left=''; m.style.right=''; if(m.classList.contains('open')){ if(typeof pzCloseViewsMenu==='function') pzCloseViewsMenu(); const box=m.getBoundingClientRect(); if(box.left<8){ m.style.setProperty('left','0','important'); m.style.setProperty('right','auto','important'); } } } }catch(e){} return r; }; })();
 </script>
