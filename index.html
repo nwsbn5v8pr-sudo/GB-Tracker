@@ -3340,24 +3340,36 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
     );
   }
 
+  // A row counts as activity only when it still holds something from a shift:
+  // a check-in, a count, a step or a note. Rows someone just cleared do not.
+  function gbRowHasActivity(r) {
+    return !!(r && (r.checked_in || Number(r.ac || 0) > 0 || Number(r.pz || 0) > 0 ||
+      Number(r.upgrade || 0) > 0 || Number(r.biz || 0) > 0 || Number(r.acc || 0) > 0 ||
+      Number(r.demo || 0) > 0 || r.step || r.notes));
+  }
+
   // Pick the day the shared board should be archived as, from the shared rows.
-  // Returns { done:true } when another iPad has already rolled the board over,
-  // { adopt:true } when the board carries an old shift_date but was in use
-  // today (a missed rollover days ago, then a full day of taps), and otherwise
-  // { closingDate }.
+  // { done:true }   every row is already on today: another iPad closed the day.
+  // { adopt:true }  the board carries an old shift_date, but every row with
+  //                 activity was touched today: keep it and close it at 11:59 PM.
+  // { closingDate } otherwise: the last day before today that has activity
+  //                 (or the board's own day when nothing has activity).
   function gbResolveClosingDay(rows, today) {
-    const dates = (rows || []).map(r => String((r && r.shift_date) || '').slice(0, 10))
-      .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+    const dayOf = r => String((r && r.shift_date) || '').slice(0, 10);
+    const dates = (rows || []).map(dayOf).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
     if (!dates.length || dates.every(d => d >= today)) return { done: true };
-    const liveDay = gbLiveDayFromRows(rows.filter(r => String(r.shift_date || '').slice(0, 10) < today)) || dates.sort()[0];
-    const latestTs = Math.max(0, ...rows.map(r => Date.parse(r.updated_at || '') || 0));
-    const latestDay = latestTs ? gbBusinessDayOf(new Date(latestTs)) : liveDay;
-    const yesterday = shiftDateString(today, -1);
-    if (latestDay >= today && liveDay < yesterday) return { adopt: true };
-    let closingDate = liveDay;
-    const lastUsed = latestDay < today ? latestDay : yesterday;
-    if (lastUsed > closingDate) closingDate = lastUsed;
-    return { closingDate: closingDate };
+    const liveDay = gbLiveDayFromRows(rows.filter(r => dayOf(r) < today)) || dates.slice().sort()[0];
+    const active = rows.filter(gbRowHasActivity);
+    if (!active.length) return { closingDate: liveDay, empty: true };
+    const past = active
+      .map(r => gbBusinessDayOf(new Date(Date.parse(r.updated_at || '') || 0)))
+      .filter(d => d < today).sort();
+    if (past.length) {
+      const last = past[past.length - 1];
+      return { closingDate: last > liveDay ? last : liveDay };
+    }
+    if (liveDay < shiftDateString(today, -1)) return { adopt: true };
+    return { closingDate: liveDay };
   }
 
   async function gbReadSharedRows() {
@@ -3370,59 +3382,22 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
     return rows || [];
   }
 
-  // Put every active row on one shift date so the archive RPC (which refuses a
-  // board spread across several dates) can run. Rows dated before today are
-  // moved with one filtered update: once any iPad's archive has reset the
-  // board, no row is older than today, so a late iPad's update matches
-  // nothing. A row dated today or later on a board that has not rolled over
-  // is a stray (for example a member added after 4 PM, when the server's UTC
-  // date is already tomorrow); it is moved only if its revision is unchanged
-  // since it was read, so a row another iPad just reset is never touched.
-  async function gbAlignShiftDates(rows, closingDate, today) {
-    const { error } = await gbSupabase
-      .from(GB_SUPABASE_TABLE)
-      .update({ shift_date: closingDate })
-      .eq('removed', false)
-      .lt('shift_date', today)
-      .neq('shift_date', closingDate);
-    if (error) throw error;
-    const strays = rows.filter(r => String(r.shift_date || '').slice(0, 10) >= today);
-    for (const r of strays) {
-      const res = await gbSupabase
-        .from(GB_SUPABASE_TABLE)
-        .update({ shift_date: closingDate })
-        .eq('id', r.id)
-        .eq('revision', r.revision);
-      if (res.error) throw res.error;
-    }
-  }
-
-  // The add RPC stamps a new member with the server's UTC date, which runs a
-  // day ahead every evening after 4 PM Pacific. Put the new row on the board's
-  // own shift day so the 11:59 PM archive sees one day across the roster.
-  async function gbStampNewMemberDay(id) {
-    if (!gbSupabase) return;
-    try {
-      const res = await gbSupabase
-        .from(GB_SUPABASE_TABLE)
-        .update({ shift_date: activeShiftDate || getTodayString() })
-        .eq('id', String(id));
-      if (res.error) syncWarn('Could not set the new member\'s shift date', res.error);
-    } catch (e) { syncWarn('Could not set the new member\'s shift date', e); }
-  }
-
   async function gbFinishRolloverLocally(message) {
     activeShiftDate = getTodayString();
     lastVersion = nextVersion();
     clearPending();
     await gbLoadCentralMembers();
-    activeShiftDate = getTodayString();
     saveLocalState();
     renderTableStructure(); updateTotals(); reorderRows();
     if (message) flashAutoSaveBadge(message);
     setSyncBadge('🟢 Central Supabase Sync Active');
   }
 
+  // The table only lets the tracker read rows directly; every write goes
+  // through a server function. gb_focus_follow_close_day saves the snapshot
+  // and clears the whole board in one locked step, and does nothing if
+  // another iPad already closed the day, so many iPads can race safely.
+  let gbAdoptedDay = '';
   async function archiveCurrentDay(silent = false, targetDate = null, manual = false) {
     if (!gbSupabase || !gbCentralReady) {
       if (!silent) alert('⚠️ GB cloud sync is not ready. The day was NOT cleared.');
@@ -3432,42 +3407,9 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
 
     const today = getTodayString();
     let closingDate = targetDate || activeShiftDate || today;
-    if (closingDate === getTodayString() && currentTab !== 'daily') {
-      // No-op guard; the archive function is allowed from any tab, but never
-      // accidentally archives today's still-active shift unless explicitly called.
-    }
-
-    // Pull the authoritative shared roster immediately before archiving.
-    // This captures the latest values from all iPads, not just this device.
-    let latestRows = null;
+    let rows;
     try {
-      latestRows = await gbReadSharedRows();
-      if (!manual) {
-        const plan = gbResolveClosingDay(latestRows, today);
-        if (plan.done) {
-          // Another iPad already archived and reset the board.
-          await gbFinishRolloverLocally('');
-          syncLog('GB ROLLOVER ALREADY DONE BY ANOTHER IPAD', { today });
-          return true;
-        }
-        if (plan.adopt) {
-          // Old shift_date, but the counts on the board are from today: keep
-          // them and relabel the board as today, to be archived at 11:59 PM.
-          const { error } = await gbSupabase
-            .from(GB_SUPABASE_TABLE)
-            .update({ shift_date: today })
-            .eq('removed', false)
-            .lt('shift_date', today);
-          if (error) throw error;
-          await gbFinishRolloverLocally('');
-          syncLog('GB BOARD RELABELED AS TODAY', { today });
-          return true;
-        }
-        closingDate = plan.closingDate;
-      }
-      await gbAlignShiftDates(latestRows, closingDate, today);
-      latestRows = (await gbReadSharedRows())
-        .filter(r => String(r.shift_date || '').slice(0, 10) === closingDate);
+      rows = await gbReadSharedRows();
     } catch (e) {
       syncWarn('GB archive could not read current shared data', e);
       if (!silent) alert('⚠️ Could not read the shared GB data. Nothing was cleared.');
@@ -3475,95 +3417,58 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
       return false;
     }
 
-    const snapshotData = latestRows.length
-      ? latestRows.map(gbDbToMember).filter(m => !isMemberTombstoned(m.id))
-      : JSON.parse(JSON.stringify(data));
-
-    if (!hasGbActivity(snapshotData)) {
-      // An empty shift still needs its live roster rolled forward. Do not call
-      // the archive RPC here: upserting an empty snapshot could overwrite a
-      // previously saved archive for this date.
-      try {
-        const { error, data: resetRows } = await gbSupabase
-          .from(GB_SUPABASE_TABLE)
-          .update({
-            checked_in: false, ac: 0, pz: 0, upgrade: 0, biz: 0, acc: 0,
-            demo: 0, step: '', notes: '', revision: Date.now(),
-            updated_at: new Date().toISOString(), updated_by: 'daily-rollover',
-            shift_date: getTodayString()
-          })
-          .eq('removed', false)
-          .eq('shift_date', closingDate)
-          .select('id');
-        if (error) throw error;
-        if (!resetRows) throw new Error('The empty-shift reset was not confirmed.');
-        activeShiftDate = getTodayString();
-        lastVersion = nextVersion();
-        clearPending();
-        await gbLoadCentralMembers();
-        saveLocalState();
-        renderTableStructure(); updateTotals(); reorderRows();
-        setSyncBadge('🟢 Central Supabase Sync Active');
-        syncLog('GB EMPTY SHIFT RESET COMPLETE', { shiftDate: activeShiftDate, members: resetRows.length });
+    if (!manual) {
+      const plan = gbResolveClosingDay(rows, today);
+      if (plan.done) {
+        await gbFinishRolloverLocally('');
+        syncLog('GB ROLLOVER ALREADY DONE BY ANOTHER IPAD', { today });
         return true;
-      } catch (e) {
-        syncWarn('GB empty-shift reset failed — live data NOT cleared', e);
-        setSyncBadge('🔴 GB Daily Save Failed — Live data NOT cleared');
-        if (!silent) alert(`❌ GB reset failed. Live data was NOT cleared.\\n\\n${e.message || e}`);
-        return false;
       }
+      if (plan.adopt) {
+        gbAdoptedDay = today;
+        syncLog('GB BOARD IN USE TODAY; WILL CLOSE AT 11:59 PM', { today });
+        return true;
+      }
+      closingDate = plan.closingDate;
     }
 
-    const snapshot = {
-      id: 'hist_' + closingDate,
-      date: closingDate,
-      timestamp: Date.now(),
-      finalized: true,
-      data: snapshotData
-    };
+    const snapshotData = rows.map(gbDbToMember);
+    const hasActivity = hasGbActivity(snapshotData);
 
     try {
-      const { data: result, error } = await gbSupabase.rpc('gb_focus_follow_archive_day', {
-        p_history_date: closingDate,
-        p_snapshot: snapshotData
-      });
+      let result, error;
+      if (closingDate < today) {
+        ({ data: result, error } = await gbSupabase.rpc('gb_focus_follow_close_day', {
+          p_history_date: closingDate,
+          p_snapshot: snapshotData,
+          p_save_history: hasActivity
+        }));
+      } else {
+        // A manual mid-shift "Save & Start New Day" for today's own date.
+        ({ data: result, error } = await gbSupabase.rpc('gb_focus_follow_archive_day', {
+          p_history_date: closingDate,
+          p_snapshot: snapshotData
+        }));
+      }
       if (error) throw error;
-      if (!result || result.ok !== true) throw new Error('Archive RPC did not confirm success.');
+      if (!result || result.ok !== true) throw new Error('Archive did not confirm success.');
 
-      const idx = historyRecords.findIndex(r => r.date === closingDate);
-      if (idx >= 0) historyRecords[idx] = snapshot;
-      else historyRecords.unshift(snapshot);
-      historyRecords.sort((a,b) => b.date.localeCompare(a.date));
+      if (result.already) {
+        await gbFinishRolloverLocally('');
+        syncLog('GB ROLLOVER COMPLETED BY ANOTHER IPAD', { archiveDate: closingDate });
+        return true;
+      }
 
-      activeShiftDate = getTodayString();
-      lastVersion = nextVersion();
-      clearPending();
-
-      // Re-read the now-reset central roster so every iPad displays the same
-      // fresh team roster with zeroed daily metrics.
-      await gbLoadCentralMembers();
-      saveLocalState();
-      renderTableStructure();
-      updateTotals();
-      reorderRows();
-
-      flashAutoSaveBadge(`✅ ${closingDate} Saved • New Day Started`);
-      setSyncBadge('🟢 Central Supabase Sync Active');
-      syncLog('GB DAILY ARCHIVE + RESET COMPLETE', { archiveDate: closingDate, members: snapshotData.length });
+      if (hasActivity) {
+        const snapshot = { id: 'hist_' + closingDate, date: closingDate, timestamp: Date.now(), finalized: true, data: snapshotData };
+        const idx = historyRecords.findIndex(r => r.date === closingDate);
+        if (idx >= 0) historyRecords[idx] = snapshot; else historyRecords.unshift(snapshot);
+        historyRecords.sort((a, b) => b.date.localeCompare(a.date));
+      }
+      await gbFinishRolloverLocally(hasActivity ? `✅ ${closingDate} Saved • New Day Started` : '');
+      syncLog('GB DAILY ARCHIVE + RESET COMPLETE', { archiveDate: closingDate, members: snapshotData.length, saved: hasActivity });
       return true;
     } catch (e) {
-      // Two iPads can reach 11:59 PM together. The second one's archive call
-      // is refused because the first already reset the board; that is a
-      // success, not a failure, so check before raising the alarm.
-      if (!manual) {
-        try {
-          if (gbResolveClosingDay(await gbReadSharedRows(), getTodayString()).done) {
-            await gbFinishRolloverLocally('');
-            syncLog('GB ROLLOVER COMPLETED BY ANOTHER IPAD', { archiveDate: closingDate });
-            return true;
-          }
-        } catch (_) {}
-      }
       syncWarn('GB DAILY ARCHIVE FAILED — LIVE DATA NOT CLEARED', e);
       setSyncBadge('🔴 GB Daily Save Failed — Live data NOT cleared');
       if (!silent) alert(`❌ GB daily save failed.\n\n${e.message || e}\n\nYour live data was NOT cleared.`);
@@ -3597,10 +3502,10 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
     if (!gbCentralReady || !stateHydrated) return false;
     const today = getTodayString();
     const liveDay = activeShiftDate || today;
-    if (!liveDay || liveDay === today || gbLastArchivedDay === liveDay) return false;
+    if (!liveDay || liveDay === today || gbLastArchivedDay === liveDay || gbAdoptedDay === today) return false;
 
     const archived = await archiveCurrentDay(true, liveDay);
-    if (archived) gbLastArchivedDay = liveDay;
+    if (archived && gbAdoptedDay !== today) gbLastArchivedDay = liveDay;
     else syncWarn('GB rollover did not complete; will retry on next check', { liveDay, today });
     return archived;
   }
@@ -4384,7 +4289,6 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
             p_role: payload.member.role,
             p_client_id: CLIENT_ID
           });
-          await gbStampNewMemberDay(payload.member.id);
         }
       } catch (e) {
         syncWarn('Central sync operation failed', payload.type, e);
@@ -4571,7 +4475,6 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
       await gbCentralRPC('gb_focus_follow_add', {
         p_id: newId, p_name: cleanName, p_role: cleanRole, p_client_id: CLIENT_ID
       });
-      await gbStampNewMemberDay(newId);
       data.push(member);
       saveLocalState(); renderTableStructure(); updateTotals(); scheduleReorder();
       flashAutoSaveBadge('➕ Team Member Added');
