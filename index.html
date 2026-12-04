@@ -1323,6 +1323,18 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
 .passcode-overlay{background:var(--bg-primary)!important;color:var(--text-primary)}
 .passcode-icon .ic{width:44px;height:44px;margin:0}
 .keypad-btn{box-shadow:none}
+/* Lock screen colors follow the theme (they were white-on-white in light mode) */
+.passcode-title{color:var(--text-primary)!important}
+.passcode-subtitle{color:var(--text-secondary)!important}
+.passcode-icon{color:var(--text-primary)}
+.passcode-dot{border-color:var(--text-secondary)!important;background:transparent}
+.passcode-dot.filled{background:var(--text-primary)!important;border-color:var(--text-primary)!important}
+.passcode-dots.shake .passcode-dot{border-color:var(--danger)!important;background:var(--danger)!important}
+.keypad-btn{background:var(--bg-card)!important;border:0!important;color:var(--text-primary)!important;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.keypad-btn:active{background:var(--tab-bg)!important}
+.keypad-btn.action{background:transparent!important;box-shadow:none;color:#0066cc!important}
+@media (prefers-color-scheme: dark){.keypad-btn.action{color:var(--accent)!important}}
+.passcode-error-msg{color:var(--danger)!important}
 .more-menu .menu-divider{background:var(--border)}
 .table-card#historyCard{border-radius:20px}
 /* Same roster height as the PZ tracker: grows with the list, scrolls past 60% of the screen */
