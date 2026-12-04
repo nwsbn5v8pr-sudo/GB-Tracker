@@ -1237,6 +1237,73 @@ tbody tr.checked-in-row .notes-input,tbody tr.checked-in-row .weekly-focus-input
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<style id="compact-top">
+/* Compact top section: more of the team list fits on screen */
+.top-bar{margin-bottom:10px;gap:8px}
+.app-title{font-size:clamp(20px,2.4vw,24px);gap:10px}
+.app-mark{width:32px;height:32px;border-radius:9px}
+.app-mark .ic{width:18px;height:18px}
+.sync-badge{font-size:12px;padding:4px 10px}
+.top-bar .btn-group{gap:6px}
+.top-bar .btn-group button{height:34px;min-height:34px;padding:0 12px;font-size:14px;border-radius:10px}
+
+.daily-focus-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"label input date" "label input status";align-items:center;column-gap:16px;row-gap:0;padding:8px 16px;margin:0 0 10px;border-radius:16px;box-shadow:0 4px 14px rgba(0,113,227,.22)}
+.daily-focus-card::after{width:120px;height:120px;right:-40px;top:-50px}
+.daily-focus-head{display:contents}
+.daily-focus-label{grid-area:label;font-size:12px}
+.daily-focus-label .ic{width:16px;height:16px;margin-right:6px}
+.daily-focus-date{grid-area:date;font-size:12px;justify-self:end;position:relative;z-index:1}
+.daily-focus-status{grid-area:status;justify-self:end;font-size:11px;margin-top:0}
+.daily-focus-input{grid-area:input;font-size:clamp(17px,2vw,20px);min-height:30px;padding:2px 0;line-height:1.25}
+@media (max-width:600px){
+  .daily-focus-card{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label date" "input input" "status status"}
+  .daily-focus-status{justify-self:start}
+}
+
+.view-nav{margin-bottom:10px}
+.view-nav .tab-btn{padding-top:5px;padding-bottom:5px;font-size:14px;min-height:32px}
+
+.top-performers-card{padding:10px 14px;margin-bottom:10px;border-radius:16px}
+.top-performers-header{margin-bottom:6px}
+.top-performers-title{font-size:15px}
+.top-performers-grid{gap:8px}
+.performer-badge-card{padding:6px 10px;border-radius:12px}
+.rank-icon{width:28px;height:28px;font-size:13px}
+.top-performers-grid > :not(.performer-badge-card){font-size:13px;padding:2px 0}
+
+.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;margin-bottom:10px}
+.kpi-card{padding:7px 10px;border-radius:12px;gap:1px;min-width:0}
+.kpi-label{font-size:10.5px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.kpi-label .ic{width:13px;height:13px;margin-right:4px;vertical-align:-2px}
+.kpi-num{font-size:22px;line-height:1.15}
+
+.filter-panel{padding:8px 10px;margin-bottom:10px;border-radius:16px;flex-wrap:nowrap}
+.filter-inputs{flex-wrap:nowrap;gap:6px;min-width:0}
+.filter-inputs input,.filter-inputs select{height:34px;font-size:14px;border-radius:10px;min-width:0;flex:1 1 0;width:auto}
+.filter-inputs input{flex:1.4 1 0}
+.filter-inputs select{padding-left:10px;padding-right:28px;background-position:right 9px center}
+.team-count-badge{font-size:12px;white-space:nowrap;padding:4px 10px}
+@media (max-width:600px){
+  .filter-panel{flex-wrap:wrap}
+  .filter-inputs{flex-wrap:wrap}
+  .filter-inputs input,.filter-inputs select{flex:1 1 140px}
+}
+/* Narrower screens (iPad portrait): keep every label whole */
+.top-performers-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+@media (max-width:1000px){
+  .kpi-grid:has(> :nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .filter-inputs input,.filter-inputs select{font-size:13px}
+  .filter-inputs select{padding-left:9px;padding-right:24px;background-position:right 7px center}
+  .filter-panel .team-count-badge{display:none}
+  .kpi-grid:not(:has(> :nth-child(7))) .kpi-label .ic{display:none}
+}
+@media (max-width:600px){
+  .kpi-grid,.kpi-grid:has(> :nth-child(7)){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpi-label{white-space:normal;overflow:visible;font-size:10px;line-height:1.2}
+  .kpi-label .ic{display:none}
+}
+</style>
+
 <style id="gb-neutral-extras">
 /* GB extras: timeframe bar, Coach vs Coach cards, passcode screen */
 .timeframe-nav{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin-bottom:16px}
